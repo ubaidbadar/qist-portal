@@ -42,7 +42,7 @@ export default function SettingsPage() {
   return (
     <Page title="Settings" description="Manage your business and the way your team works.">
       <div className="grid items-start gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
-        <div className="space-y-4 lg:hidden">
+        <nav aria-label="Mobile settings sections" className="space-y-4 lg:hidden">
           {params.has('tab') ? (
             <Button variant="ghost" icon={ArrowLeft} onClick={() => setParams({})}>All settings</Button>
           ) : (
@@ -62,7 +62,7 @@ export default function SettingsPage() {
               </div>
             ))
           )}
-        </div>
+        </nav>
         <nav aria-label="Settings" className="hidden space-y-6 lg:block">
           {['BUSINESS', 'RECORDS', 'TEAM'].map((group) => (
             <div key={group}>

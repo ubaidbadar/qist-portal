@@ -27,7 +27,7 @@ export default function DashboardPage() {
       <div className="space-y-5">
         <QueryView query={query} skeleton={
           <div className="space-y-5" role="status" aria-label="Loading dashboard">
-            <div className="lg:hidden"><SummarySkeleton className="grid gap-4" /></div>
+            <SummarySkeleton className="lg:hidden" compact />
             <SummarySkeleton className="hidden gap-4 lg:grid lg:grid-cols-2 xl:grid-cols-3" />
             <div className="grid gap-5 lg:grid-cols-2" aria-hidden="true">
               <ListSkeleton rows={3} />
