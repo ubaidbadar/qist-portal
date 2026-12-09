@@ -1,0 +1,43 @@
+name: Google sign-in browser regression
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/features/auth/**'
+      - 'src/auth/**'
+      - 'tests/navigation.vitest.tsx'
+      - 'scripts/qa/google-signin-browser.cjs'
+      - '.github/workflows/google-signin-browser.yml'
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+        env:
+          VITE_API_URL: /api/v1
+      - name: Install browser test dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/qist-google-browser" --no-save playwright@1.51.1
+          "$RUNNER_TEMP/qist-google-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Check layout and render races in Chromium
+        run: |
+          bun run preview --host 127.0.0.1 --port 4173 > "$RUNNER_TEMP/qist-preview.log" 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/login >/dev/null; then break; fi
+            sleep 1
+          done
+          NODE_PATH="$RUNNER_TEMP/qist-google-browser/node_modules" node scripts/qa/google-signin-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: google-signin-browser-screenshots
+          path: artifacts/google-signin/
+          if-no-files-found: warn
