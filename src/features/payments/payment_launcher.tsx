@@ -89,11 +89,11 @@ function PaymentChooser({ onDone }: { onDone: () => void }) {
   );
 }
 
-export default function PaymentLauncher() {
+export default function PaymentLauncher({ className }: { className?: string }) {
   const can = useCan();
   if (!can('payments.record')) return null;
   return (
-    <Modal title="Record payment" component={({ open }) => <Button icon={Banknote} onClick={open}>Record payment</Button>}>
+    <Modal title="Record payment" component={({ open }) => <Button icon={Banknote} onClick={open} className={className}>Record payment</Button>}>
       {(close) => <PaymentChooser onDone={close} />}
     </Modal>
   );

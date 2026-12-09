@@ -41,7 +41,7 @@ export default function Tabs({ tabs, activeTabId, defaultTabId, onChange, classN
   return (
     <div className={`w-full ${className}`}>
       <div
-        className="flex gap-1 border-b border-border overflow-x-auto hide-scrollbar"
+        className="flex gap-1 overflow-x-auto hide-scrollbar rounded-card bg-surface p-1 lg:rounded-none lg:border-b lg:border-border lg:bg-transparent lg:p-0"
         role="tablist"
         aria-orientation="horizontal"
         onKeyDown={handleKeyDown}
@@ -58,9 +58,9 @@ export default function Tabs({ tabs, activeTabId, defaultTabId, onChange, classN
               id={tabId(tab.id)}
               tabIndex={isActive ? 0 : -1}
               onClick={() => setSelectedId(tab.id)}
-              className={`px-4 py-2.5 text-sm font-medium whitespace-nowrap transition-colors border-b-2 -outline-offset-2 rounded-t-small ${
+              className={`min-h-11 flex-1 px-3 py-2.5 text-sm font-medium whitespace-nowrap transition-colors -outline-offset-2 rounded-control lg:flex-none lg:rounded-t-small lg:rounded-b-none lg:border-b-2 ${
                 isActive
-                  ? 'border-accent text-ink bg-accent/5 cursor-default'
+                  ? 'border-accent text-accent bg-accent/10 cursor-default'
                   : 'border-transparent text-muted hover:text-ink hover:border-border hover:bg-border/50 cursor-pointer'
               }`}
             >

@@ -5,6 +5,7 @@ import type { OverlayProps } from '../hoc/withOverlay';
 // Where the panel sits, and the offset it enters from (@starting-style) and leaves to (the 'close' state).
 const placements = {
   center: { container: 'items-center justify-center p-4 sm:p-6', enter: 'starting:scale-95', exit: 'scale-95' },
+  adaptive: { container: 'flex-col justify-end sm:flex-row sm:items-center sm:justify-center sm:p-6', enter: 'starting:translate-y-full sm:starting:translate-y-0 sm:starting:scale-95', exit: 'translate-y-full sm:translate-y-0 sm:scale-95' },
   right: { container: 'justify-end', enter: 'starting:translate-x-full', exit: 'translate-x-full' },
   bottom: { container: 'flex-col justify-end', enter: 'starting:translate-y-full', exit: 'translate-y-full' },
 };
@@ -34,7 +35,7 @@ export default function OverlayPanel({ state, close, from, className = '', child
     // The container is the backdrop: a click on it, not on the panel, closes.
     <div
       onClick={(e) => e.target === e.currentTarget && close()}
-      className={`fixed inset-0 z-50 flex bg-scrim backdrop-blur-sm transition-opacity duration-200 ease-out starting:opacity-0 motion-reduce:transition-none ${container} ${isClosing ? 'pointer-events-none opacity-0' : ''}`}
+      className={`fixed inset-0 z-50 flex bg-scrim transition-opacity duration-200 ease-out starting:opacity-0 motion-reduce:transition-none ${container} ${isClosing ? 'pointer-events-none opacity-0' : ''}`}
     >
       <div
         role="dialog"

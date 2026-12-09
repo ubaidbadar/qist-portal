@@ -10,7 +10,7 @@ interface DialogHeaderProps {
 
 export function DialogHeader({ title, closeLabel, close }: DialogHeaderProps) {
   return (
-    <div className="flex shrink-0 items-center gap-4 border-b border-border bg-surface px-6 py-4">
+    <div className="flex shrink-0 items-center gap-4 border-b border-border bg-surface px-4 py-3 sm:px-6 sm:py-4">
       {title && (
         <h2 className="m-0 font-display text-xl text-ink">
           {title}
@@ -28,7 +28,7 @@ export interface DialogFooterProps extends HTMLAttributes<HTMLDivElement> {
 export function DialogFooter({ children, className = '', ...props }: DialogFooterProps) {
   return (
     <div
-      className={`flex shrink-0 justify-end gap-3 border-t border-border bg-surface px-6 py-4 ${className}`}
+      className={`flex shrink-0 justify-end gap-3 border-t border-border bg-surface px-4 py-3 sm:px-6 sm:py-4 ${className}`}
       {...props}
     >
       {children}
