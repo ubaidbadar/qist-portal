@@ -78,6 +78,7 @@ describe('portal navigation request budget', () => {
     queryClient.removeQueries({ queryKey: ['auth', 'google-config'] });
     mount('/login');
 
+    expect(screen.getByRole('status', { name: 'Loading Google sign-in' }).textContent).toBe('Continue with Google');
     fireEvent.click(screen.getByRole('button', { name: 'Continue with Google' }));
     expect(screen.getByRole('heading', { name: 'Continue with Google' })).toBeTruthy();
     expect(screen.getByText(/Choose your Google account to sign in/)).toBeTruthy();
