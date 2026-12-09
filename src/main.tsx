@@ -7,6 +7,8 @@ import { ToastContainer } from './ui/toast';
 import { initTheme } from './utils/theme';
 import { queryClient } from './app/query_client';
 import { restoreSession } from './auth';
+import { googleAuthConfigQuery } from './features/auth/google_auth';
+import { loadGoogleIdentityScript } from './features/auth/google_sign_in_button';
 import App from './app';
 import { startPwa } from './pwa/runtime';
 import PwaStatus from './pwa/pwa_status';
@@ -24,6 +26,10 @@ if (!rootElement) {
 
 startPwa();
 initTheme();
+if (['/', '/login', '/signup', '/connect-google'].includes(window.location.pathname)) {
+  void queryClient.prefetchQuery(googleAuthConfigQuery);
+  void loadGoogleIdentityScript().catch(() => { /* The mounted button handles errors and retries. */ });
+}
 void restoreSession();
 
 createRoot(rootElement).render(

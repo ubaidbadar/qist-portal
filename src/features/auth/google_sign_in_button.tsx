@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Alert, Skeleton } from '../../ui';
+import { Alert, Button } from '../../ui';
 import { googleAuthConfigQuery } from './google_auth';
 
 interface GoogleCredentialResponse {
@@ -19,7 +19,7 @@ interface GoogleButtonOptions {
 interface GoogleIdentityApi {
   accounts: {
     id: {
-      initialize: (options: { client_id: string; callback: (response: GoogleCredentialResponse) => void }) => void;
+      initialize: (options: { client_id: string; use_fedcm_for_button: boolean; callback: (response: GoogleCredentialResponse) => void }) => void;
       renderButton: (parent: HTMLElement, options: GoogleButtonOptions) => void;
     };
   };
@@ -50,7 +50,7 @@ function dispatchGoogleCredential(response: GoogleCredentialResponse) {
 }
 
 /** Load Google's official, automatically updated SDK in parallel with the API config query. */
-function loadGoogleIdentityScript(): Promise<void> {
+export function loadGoogleIdentityScript(): Promise<void> {
   if (window.google?.accounts.id) return Promise.resolve();
   if (googleScriptPromise) return googleScriptPromise;
 
@@ -125,7 +125,7 @@ export default function GoogleSignInButton({ onCredential, busy = false, priorit
 
     const googleId = window.google.accounts.id;
     if (initializedClientId !== clientId) {
-      googleId.initialize({ client_id: clientId, callback: dispatchGoogleCredential });
+      googleId.initialize({ client_id: clientId, use_fedcm_for_button: true, callback: dispatchGoogleCredential });
       initializedClientId = clientId;
     }
 
@@ -152,16 +152,17 @@ export default function GoogleSignInButton({ onCredential, busy = false, priorit
     return () => { observer?.disconnect(); };
   }, [sdkReady, enabled, clientId]);
 
-  if (configQuery.isPending || (!sdkReady && !loadError)) {
-    return <Skeleton className="h-11 w-full rounded-control" />;
-  }
   if (configQuery.isError) {
     return <Alert tone="warning">Google sign-in is temporarily unavailable. You can still use email and password.</Alert>;
   }
-  if (!enabled || !clientId) {
+  if (!configQuery.isPending && (!enabled || !clientId)) {
     return <Alert tone="info">Google sign-in is not configured yet. You can still use email and password.</Alert>;
   }
   if (loadError) return <Alert tone="warning">{loadError}</Alert>;
+
+  if (configQuery.isPending || !sdkReady) {
+    return <Button variant="outline" disabled aria-busy="true" className="w-full">Continue with Google</Button>;
+  }
 
   return (
     <div aria-busy={busy} className={busy ? 'w-full pointer-events-none opacity-60' : 'w-full'}>
