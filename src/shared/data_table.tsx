@@ -15,6 +15,8 @@ interface DataTableProps<T> {
   rows: T[];
   columns: Column<T>[];
   rowKey: (row: T) => string;
+  /** Purpose-built mobile row; desktop columns and pagination stay unchanged. */
+  mobileRow?: (row: T) => ReactNode;
   /** Rows open this page when clicked. Put a link in the first column too, for keyboard users. */
   rowHref?: (row: T) => string;
   /** Shown instead of the table when there are no rows. */
@@ -25,7 +27,7 @@ interface DataTableProps<T> {
 }
 
 /** A table on wide screens and a list of cards on phones, with "Load more" for paged lists. */
-export default function DataTable<T>({ rows, columns, rowKey, rowHref, empty, hasMore, loadingMore, onLoadMore }: DataTableProps<T>) {
+export default function DataTable<T>({ rows, columns, rowKey, mobileRow, rowHref, empty, hasMore, loadingMore, onLoadMore }: DataTableProps<T>) {
   const navigate = useNavigate();
   if (rows.length === 0) return <Card padding="none">{empty}</Card>;
 
@@ -38,7 +40,7 @@ export default function DataTable<T>({ rows, columns, rowKey, rowHref, empty, ha
 
   return (
     <Card padding="none" className="overflow-hidden">
-      <div className="hidden overflow-x-auto md:block">
+      <div className="hidden overflow-x-auto lg:block">
         <table className="w-full text-start text-sm">
           <thead className="border-b border-border bg-canvas text-xs text-muted">
             <tr>
@@ -63,10 +65,10 @@ export default function DataTable<T>({ rows, columns, rowKey, rowHref, empty, ha
         </table>
       </div>
 
-      <ul className="divide-y divide-border md:hidden">
+      <ul className="divide-y divide-border lg:hidden">
         {rows.map((row) => (
-          <li key={rowKey(row)} onClick={openRow(row)} className={`space-y-3 px-4 py-4 ${clickable}`}>
-            <div className="text-ink">{titleColumn.cell(row)}</div>
+          <li key={rowKey(row)} onClick={openRow(row)} className={`px-3 py-3 ${clickable}`}>
+            {mobileRow ? mobileRow(row) : <div className="space-y-3"><div className="text-ink">{titleColumn.cell(row)}</div>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
               {detailColumns
                 .filter((column) => !column.hideOnMobile)
@@ -76,7 +78,7 @@ export default function DataTable<T>({ rows, columns, rowKey, rowHref, empty, ha
                     <dd className="mt-0.5 break-words text-body">{column.cell(row)}</dd>
                   </div>
                 ))}
-            </dl>
+            </dl></div>}
           </li>
         ))}
       </ul>

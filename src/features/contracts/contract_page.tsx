@@ -1,5 +1,6 @@
 import DocumentsPanel from '../documents/documents_panel';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
+import MobileSections from '../../shared/mobile_sections';
 import { useQuery } from '@tanstack/react-query';
 import type { ContractWithSchedule } from '@shop/shared';
 import { Alert, Card, Skeleton } from '../../ui';
@@ -46,14 +47,19 @@ export default function ContractPage() {
 }
 
 function ContractDetails({ contract }: { contract: ContractWithSchedule }) {
+  const [params, setParams] = useSearchParams();
+  const sections = ['Overview', 'Installments', 'Payments', 'Device', 'Documents'];
+  const selected = sections.find((section) => section.toLowerCase() === params.get('section')) ?? 'Overview';
+  const sectionClass = (section: string) => selected === section ? '' : 'hidden lg:block';
   return (
     <div className="space-y-5">
       {contract.status === 'cancelled' && <Alert tone="warning" title="Cancelled">{contract.cancelReason}</Alert>}
       <ContractOverview contract={contract} />
-      <ContractLockPanel contract={contract} />
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(300px,1fr)]">
-        <div className="order-2 min-w-0 space-y-5 lg:order-1">
-          <Card padding="none" className="overflow-hidden">
+      <MobileSections sections={sections} selected={selected} onSelect={(section) => setParams({ section: section.toLowerCase() }, { replace: true })} />
+      <div className={sectionClass('Device')}><ContractLockPanel contract={contract} /></div>
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(300px,1fr)]">
+        <div className="order-2 min-w-0 space-y-4 lg:order-1">
+          <Card padding="none" className={`overflow-hidden ${sectionClass('Installments')}`}>
             <div className="border-b border-border px-5 py-4">
               <h2 className="text-base font-semibold text-ink">Installment schedule</h2>
               <p className="mt-1 text-sm text-muted">Due dates, received amounts and payment status.</p>
@@ -62,10 +68,10 @@ function ContractDetails({ contract }: { contract: ContractWithSchedule }) {
               <ScheduleTable installments={contract.installments} />
             </div>
           </Card>
-          <LedgerCard contractId={contract._id} payments={contract.payments} />
-          <DocumentsPanel target={{ contractId: contract._id }} />
+          <div className={sectionClass('Payments')}><LedgerCard contractId={contract._id} payments={contract.payments} /></div>
+          <div className={sectionClass('Documents')}><DocumentsPanel target={{ contractId: contract._id }} /></div>
         </div>
-        <div className="order-1 min-w-0 lg:order-2">
+        <div className={`order-1 min-w-0 lg:order-2 ${sectionClass('Overview')}`}>
           <ContractInfoCard contract={contract} />
         </div>
       </div>

@@ -8,7 +8,7 @@ import DataTable from '../../shared/data_table';
 import ListSkeleton from '../../shared/list_skeleton';
 import Page from '../../shared/page';
 import QueryView from '../../shared/query_view';
-import { contractColumns } from './contract_columns';
+import { contractColumns, MobileContractRow } from './contract_columns';
 import NewContractButton from './new_contract_button';
 import { CONTRACTS_KEY } from './queries';
 
@@ -35,6 +35,7 @@ export default function ContractsPage() {
             <DataTable
               rows={rows}
               columns={contractColumns({ showBranch: allBranches, showCustomer: true })}
+              mobileRow={(contract) => <MobileContractRow contract={contract} showCustomer showBranch={allBranches} />}
               rowKey={(contract) => contract._id}
               rowHref={(contract) => `/contracts/${contract._id}`}
               hasMore={list.hasNextPage}

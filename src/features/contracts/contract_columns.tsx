@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom';
+import { Smartphone } from 'lucide-react';
+import MobileRecord from '../../shared/mobile_record';
 import type { Contract } from '@shop/shared';
 import type { Column } from '../../shared/data_table';
 import { scheduleLabel } from '../../shared/labels';
@@ -24,4 +26,17 @@ export function contractColumns({ showBranch, showCustomer }: { showBranch: bool
     { header: 'Status', cell: (contract) => <StatusBadge status={contract.status} /> },
     { header: 'Sold', cell: (contract) => formatDate(contract.createdAt), hideOnMobile: true },
   ];
+}
+
+/** The primary mobile list is a readable financial record, not a table transposed into a card. */
+export function MobileContractRow({ contract, showCustomer, showBranch }: { contract: Contract; showCustomer: boolean; showBranch: boolean }) {
+  return (
+    <MobileRecord
+      icon={Smartphone}
+      title={<Link to={`/contracts/${contract._id}`}>{showCustomer ? contract.customerName : contract.deviceLabel}</Link>}
+      subtitle={showCustomer ? contract.deviceLabel : scheduleLabel(contract.count, contract.frequency)}
+      detail={showBranch ? contract.branch?.name : undefined}
+      aside={<><MoneyText amount={contract.totalPayable} /><StatusBadge status={contract.status} /></>}
+    />
+  );
 }

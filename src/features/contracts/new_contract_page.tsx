@@ -41,13 +41,13 @@ export default function NewContractPage() {
   const copy = STEP_COPY[draft.step];
 
   if (presetId && !preset.data) {
-    return <Page title="New contract"><QueryView query={preset} skeleton={<ListSkeleton rows={3} />}>{() => null}</QueryView></Page>;
+    return <Page title="New contract" breadcrumbs={[{ label: 'Contracts', to: '/contracts' }, { label: 'New contract' }]}><QueryView query={preset} skeleton={<ListSkeleton rows={3} />}>{() => null}</QueryView></Page>;
   }
 
   return (
     <Page title="New contract" description="Choose a customer and a phone, then review the installment terms." breadcrumbs={[{ label: 'Contracts', to: '/contracts' }, { label: 'New contract' }]}>
       <div className="mx-auto max-w-6xl space-y-5">
-        <p className="text-sm leading-relaxed text-muted sm:text-base">
+        <p className="hidden text-sm leading-relaxed text-muted lg:block">
           Complete a new installment sale in three simple steps.
         </p>
 
@@ -55,7 +55,7 @@ export default function NewContractPage() {
 
         <div className={`grid items-start gap-5 ${draft.step < 2 ? 'lg:grid-cols-[minmax(0,1fr)_18rem]' : ''}`}>
           <Card padding="none" className="min-w-0">
-            <header className="border-b border-border px-5 py-5 sm:px-7 sm:py-6">
+            <header className="border-b border-border px-4 py-4 lg:px-7 lg:py-6">
               <p className="mb-1 text-xs font-semibold tracking-wide text-accent">
                 Step {draft.step + 1} of 3
               </p>
@@ -63,7 +63,7 @@ export default function NewContractPage() {
               <p className="mt-1 text-sm leading-relaxed text-muted">{copy.description}</p>
             </header>
 
-            <div className="min-w-0 px-5 py-6 sm:px-7">
+            <div className="min-w-0 px-4 py-4 lg:px-7 lg:py-6">
               {draft.step === 0 && (
                 <CustomerStep
                   selected={customer}
@@ -85,7 +85,7 @@ export default function NewContractPage() {
               )}
             </div>
 
-            <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-canvas/50 px-5 py-4 sm:px-7">
+            <footer className="sticky bottom-0 z-20 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface px-4 py-3 pb-[calc(.75rem+env(safe-area-inset-bottom))] lg:static lg:px-7 lg:py-4">
               {draft.step > 0 ? (
                 <Button
                   variant="outline"
@@ -100,6 +100,7 @@ export default function NewContractPage() {
                 <Button
                   onClick={() => setDraft((previous) => ({ ...previous, step: previous.step + 1 }))}
                   disabled={!canContinue}
+                  className="flex-1 lg:flex-none"
                 >
                   Continue
                 </Button>
@@ -108,7 +109,7 @@ export default function NewContractPage() {
           </Card>
 
           {draft.step < 2 && (
-            <SaleSummary customer={customer} device={draft.device} branchName={branchName} />
+            <div className="hidden lg:block"><SaleSummary customer={customer} device={draft.device} branchName={branchName} /></div>
           )}
         </div>
       </div>

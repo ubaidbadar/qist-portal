@@ -20,7 +20,7 @@ interface PageProps {
 export default function Page({ title, description, breadcrumbs, actions, children }: PageProps) {
   const parent = breadcrumbs?.slice().reverse().find((item) => item.to);
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-6 pt-4 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8">
+    <div className={`mx-auto max-w-7xl px-4 pb-6 ${parent ? 'pt-[calc(1rem+env(safe-area-inset-top))]' : 'pt-4'} sm:px-6 lg:px-8 lg:pb-12 lg:pt-8`}>
       <header className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 lg:mb-7 lg:border-b lg:border-border lg:pb-5">
         <div className="min-w-0">
           {parent?.to && (

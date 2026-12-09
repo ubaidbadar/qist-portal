@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router-dom';
-import { Building2, CreditCard, FileCheck2, MapPin, NotebookTabs, Users } from 'lucide-react';
-import { Select } from '../../ui';
+import { ArrowLeft, Building2, ChevronRight, CreditCard, FileCheck2, MapPin, NotebookTabs, Users } from 'lucide-react';
+import { Button } from '../../ui';
 import Page from '../../shared/page';
 import BranchesTab from './branches_tab';
 import OrganizationTab from './organization_tab';
@@ -42,13 +42,26 @@ export default function SettingsPage() {
   return (
     <Page title="Settings" description="Manage your business and the way your team works.">
       <div className="grid items-start gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
-        <div className="lg:hidden">
-          <Select
-            label="Settings section"
-            value={active.id}
-            onChange={(event) => select(event.target.value)}
-            options={SECTIONS.map(({ id, label }) => ({ value: id, label }))}
-          />
+        <div className="space-y-4 lg:hidden">
+          {params.has('tab') ? (
+            <Button variant="ghost" icon={ArrowLeft} onClick={() => setParams({})}>All settings</Button>
+          ) : (
+            ['BUSINESS', 'RECORDS', 'TEAM'].map((group) => (
+              <div key={group} className="space-y-2">
+                <p className="px-1 text-xs font-semibold text-muted">{group}</p>
+                <ul className="divide-y divide-border rounded-card bg-surface shadow-card">
+                  {SECTIONS.filter((item) => item.group === group).map(({ id, label, icon: Icon }) => (
+                    <li key={id}>
+                      <button type="button" onClick={() => select(id)} className="flex min-h-14 w-full items-center gap-3 px-4 text-start font-medium text-ink">
+                        <Icon size={20} className="text-accent" aria-hidden="true" />
+                        <span className="flex-1">{label}</span><ChevronRight size={17} className="text-muted" aria-hidden="true" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          )}
         </div>
         <nav aria-label="Settings" className="hidden space-y-6 lg:block">
           {['BUSINESS', 'RECORDS', 'TEAM'].map((group) => (
@@ -72,7 +85,7 @@ export default function SettingsPage() {
             </div>
           ))}
         </nav>
-        <section aria-label={active.label} className="min-w-0 space-y-6">
+        <section aria-label={active.label} className={`min-w-0 space-y-6 ${params.has('tab') ? '' : 'hidden lg:block'}`}>
           <Content />
         </section>
       </div>

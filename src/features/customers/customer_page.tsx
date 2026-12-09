@@ -1,5 +1,6 @@
 import DocumentsPanel from '../documents/documents_panel';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
+import MobileSections from '../../shared/mobile_sections';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { formatCnic, formatMobile, type Customer } from '@shop/shared';
 import { Card, Skeleton } from '../../ui';
@@ -18,6 +19,10 @@ export default function CustomerPage() {
   const { customerId = '' } = useParams();
   const query = useInfiniteQuery(customerOverviewQuery(customerId));
   const can = useCan();
+  const [params, setParams] = useSearchParams();
+  const sections = ['Contracts', 'Profile', 'Documents'];
+  const selected = sections.find((section) => section.toLowerCase() === params.get('section')) ?? 'Contracts';
+  const sectionClass = (section: string) => selected === section ? '' : 'hidden lg:block';
   const customer = query.data?.pages[0].customer;
 
   return (
@@ -35,14 +40,17 @@ export default function CustomerPage() {
     >
       <QueryView query={query} skeleton={<Skeleton className="h-64 w-full" />}>
         {(loaded) => (
-          <div className="space-y-6">
-            <div className="grid gap-6 lg:grid-cols-3">
+          <div className="space-y-4">
+            <MobileSections sections={sections} selected={selected} onSelect={(section) => setParams({ section: section.toLowerCase() }, { replace: true })} />
+            <div className={`gap-4 lg:grid-cols-3 ${selected === 'Profile' ? 'grid' : 'hidden lg:grid'}`}>
               <ProfileCard customer={loaded.pages[0].customer} />
               <GuarantorsCard customer={loaded.pages[0].customer} />
             </div>
-            <DocumentsPanel target={{ customerId }} />
-            <CustomerContracts customerId={customerId} contracts={loaded.pages.flatMap((page) => page.contracts.items)}
-              hasMore={query.hasNextPage} loadingMore={query.isFetchingNextPage} onLoadMore={() => void query.fetchNextPage()} />
+            <div className={sectionClass('Documents')}><DocumentsPanel target={{ customerId }} /></div>
+            <div className={sectionClass('Contracts')}>
+              <CustomerContracts customerId={customerId} contracts={loaded.pages.flatMap((page) => page.contracts.items)}
+                hasMore={query.hasNextPage} loadingMore={query.isFetchingNextPage} onLoadMore={() => void query.fetchNextPage()} />
+            </div>
           </div>
         )}
       </QueryView>
