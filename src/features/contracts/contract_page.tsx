@@ -57,7 +57,7 @@ function ContractDetails({ contract }: { contract: ContractWithSchedule }) {
       <ContractOverview contract={contract} />
       <MobileSections sections={sections} selected={selected} onSelect={(section) => setParams({ section: section.toLowerCase() }, { replace: true })} />
       <div className={sectionClass('Device')}><ContractLockPanel contract={contract} /></div>
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(300px,1fr)]">
+      <div className={`items-start gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(300px,1fr)] ${selected === 'Device' ? 'hidden lg:grid' : 'grid'}`}>
         <div className="order-2 min-w-0 space-y-4 lg:order-1">
           <Card padding="none" className={`overflow-hidden ${sectionClass('Installments')}`}>
             <div className="border-b border-border px-5 py-4">

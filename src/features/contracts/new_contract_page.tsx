@@ -85,7 +85,7 @@ export default function NewContractPage() {
               )}
             </div>
 
-            <footer className="sticky bottom-0 z-20 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface px-4 py-3 pb-[calc(.75rem+env(safe-area-inset-bottom))] lg:static lg:px-7 lg:py-4">
+            <footer className="sticky bottom-0 z-20 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface px-4 pt-3 pb-[calc(.75rem+env(safe-area-inset-bottom))] lg:static lg:px-7 lg:py-4">
               {draft.step > 0 ? (
                 <Button
                   variant="outline"
@@ -109,7 +109,7 @@ export default function NewContractPage() {
           </Card>
 
           {draft.step < 2 && (
-            <div className="hidden lg:block"><SaleSummary customer={customer} device={draft.device} branchName={branchName} /></div>
+            <SaleSummary customer={customer} device={draft.device} branchName={branchName} />
           )}
         </div>
       </div>

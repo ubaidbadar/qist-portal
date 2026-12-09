@@ -41,7 +41,7 @@ export default function PaymentsPanel({ payments }: { payments: DashboardSnapsho
           <p className="mt-1 max-w-xs text-sm text-muted">Recorded payments will appear here with their receipts.</p>
         </div>
       )}
-      <div className="mt-auto border-t border-border px-5 py-3">
+      <div className="mt-auto hidden border-t border-border px-5 py-3 lg:block">
         <PaymentLauncher />
       </div>
     </Card>
