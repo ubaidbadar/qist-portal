@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Alert, Button } from '../../ui';
+import { Alert } from '../../ui';
 import { googleAuthConfigQuery } from './google_auth';
 
 interface GoogleCredentialResponse {
@@ -161,7 +161,7 @@ export default function GoogleSignInButton({ onCredential, busy = false, priorit
   if (loadError) return <Alert tone="warning">{loadError}</Alert>;
 
   if (configQuery.isPending || !sdkReady) {
-    return <Button variant="outline" disabled aria-busy="true" className="w-full">Continue with Google</Button>;
+    return <div role="status" aria-label="Loading Google sign-in" className="flex min-h-11 items-center justify-center rounded-control border border-control-border text-sm text-muted">Continue with Google</div>;
   }
 
   return (
