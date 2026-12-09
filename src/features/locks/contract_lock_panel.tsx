@@ -10,6 +10,7 @@ import PauseModal from './pause_modal';
 import { COMMANDS_KEY, LOCK_CENTER_REFRESH_MS } from './queries';
 import ReasonModal from './reason_modal';
 import DeviceLinkStatus from './device_link_status';
+import FactoryResetPolicy from './factory_reset_policy';
 
 /** Acknowledgements determine the actual lock state; command history only describes requests in flight. */
 export default function ContractLockPanel({ contract }: { contract: ContractWithSchedule }) {
@@ -48,6 +49,9 @@ export default function ContractLockPanel({ contract }: { contract: ContractWith
         </span>
       </div>
       <DeviceLinkStatus enrollment={enrollment} loading={contract.deviceEnrollment === undefined && device.isPending} />
+      {enrollment && contract.status === 'active' && (
+        <FactoryResetPolicy deviceId={contract.deviceId} enrollment={enrollment} canManage={can('org.manage')} />
+      )}
       <div className="flex flex-wrap items-center gap-3 text-sm text-body">
         {latest ? (
           <>

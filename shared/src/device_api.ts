@@ -27,6 +27,7 @@ export type DeviceEnrollInput = z.infer<typeof deviceEnrollSchema>;
 /** Device app → server, on every check-in; all fields optional so an old app still checks in. */
 export const deviceCheckinSchema = z.object({
   customerApp: customerAppReportSchema.optional(),
+  factoryResetAllowed: z.boolean().nullable().optional(),
 
   pushToken: pushTokenSchema.optional(),
   appVersion: shortText.optional(),
@@ -73,6 +74,7 @@ export interface PendingCommand {
 /** Server → device app on each check-in: what to do, how it should look, and when to come back. */
 export interface DeviceCheckin {
   customerAppRelease?: CustomerAppRelease | null;
+  factoryResetAllowed?: boolean;
   lockState: DeviceLockState;
   lockScreen: LockScreen;
   commands: PendingCommand[];
