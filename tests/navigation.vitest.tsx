@@ -42,6 +42,7 @@ async function release() {
 beforeEach(() => {
   requests = []; pending = []; fail = false;
   window.matchMedia = vi.fn().mockReturnValue({ matches: false, addEventListener() {}, removeEventListener() {} });
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(400);
   signIn({ accessToken: 'test', user: { _id: 'owner', role: 'owner', fullName: 'Owner', email: 'owner@example.com', emailVerifiedAt: '2026-11-09', mustChangePassword: false }, org: { name: 'Test shop' }, branches: [] } as unknown as Session);
   api.defaults.adapter = async (config) => {
     requests.push(config.url!);
@@ -51,7 +52,7 @@ beforeEach(() => {
     return { data: { data: responses[config.url!] }, status: 200, statusText: 'OK', headers: {}, config };
   };
 });
-afterEach(() => { cleanup(); signOut(); window.google = undefined; vi.unstubAllGlobals(); responses['/auth/google/config'] = { enabled: false, clientId: null }; });
+afterEach(() => { cleanup(); signOut(); window.google = undefined; vi.restoreAllMocks(); vi.unstubAllGlobals(); responses['/auth/google/config'] = { enabled: false, clientId: null }; });
 
 describe('portal navigation request budget', () => {
   it.each(['/', '/customers', '/inventory', '/contracts', '/payments', `/customers/${customerId}`, '/settings?tab=team', '/contracts/new', `/contracts/new?customerId=${customerId}`])('loads %s with one data request under StrictMode', async (path) => {
@@ -131,6 +132,51 @@ describe('portal navigation request budget', () => {
     await waitFor(() => expect(renderButton).toHaveBeenCalledTimes(2));
     resized?.();
     expect(renderButton).toHaveBeenCalledTimes(2);
+  });
+
+  it('isolates delayed SDK writes after genuine resize and after unmount', async () => {
+    signOut();
+    queryClient.removeQueries({ queryKey: ['auth', 'google-config'] });
+    const renderButton = vi.fn();
+    window.google = { accounts: { id: { initialize: vi.fn(), renderButton } } };
+    responses['/auth/google/config'] = { enabled: true, clientId: 'test-race-client-id' };
+    let width = 400;
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(() => width);
+    let resized: (() => void) | undefined;
+    class Observer {
+      constructor(callback: () => void) { resized = callback; }
+      observe() {}
+      disconnect() {}
+    }
+    vi.stubGlobal('ResizeObserver', Observer);
+    const app = mount('/login');
+    const slot = document.querySelector('[data-google-signin-slot]');
+    expect(slot).toBeTruthy();
+    expect(slot?.classList.contains('h-11')).toBe(true);
+    await release();
+    await waitFor(() => expect(renderButton).toHaveBeenCalledTimes(1));
+    const first = renderButton.mock.calls[0][0] as HTMLElement;
+    expect(slot?.contains(first)).toBe(true);
+    resized?.();
+    expect(renderButton).toHaveBeenCalledTimes(1);
+
+    width = 320;
+    resized?.();
+    expect(renderButton).toHaveBeenCalledTimes(2);
+    const second = renderButton.mock.calls[1][0] as HTMLElement;
+    expect(second).not.toBe(first);
+    expect(first.isConnected).toBe(false);
+    second.append(document.createElement('iframe'));
+    // A delayed first SDK operation appends after the second completed.
+    first.append(document.createElement('iframe'));
+    expect(slot?.querySelectorAll('iframe')).toHaveLength(1);
+    expect(slot?.contains(second)).toBe(true);
+    expect(document.querySelector('[data-google-signin-slot]')).toBe(slot);
+
+    app.unmount();
+    resized?.();
+    expect(renderButton).toHaveBeenCalledTimes(2);
+    expect(second.isConnected).toBe(false);
   });
 
   it('keeps the shell mounted and uses zero requests on a fresh cached revisit', async () => {

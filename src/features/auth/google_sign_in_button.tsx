@@ -96,7 +96,7 @@ interface GoogleSignInButtonProps {
 /** The interactive Google account chooser must be Google's official button, never a simulated iframe click. */
 export default function GoogleSignInButton({ onCredential, busy = false, priority = 0 }: GoogleSignInButtonProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [sdkReady, setSdkReady] = useState(false);
+  const [sdkReady, setSdkReady] = useState(() => Boolean(window.google?.accounts.id));
   const [loadError, setLoadError] = useState('');
   const configQuery = useQuery(googleAuthConfigQuery);
   const clientId = configQuery.data?.clientId;
@@ -130,13 +130,24 @@ export default function GoogleSignInButton({ onCredential, busy = false, priorit
     }
 
     const container = containerRef.current;
+    let active = true;
     let lastWidth = 0;
+    let target: HTMLDivElement | undefined;
     const render = () => {
-      const width = Math.max(200, Math.min(400, Math.floor(container.clientWidth)));
+      if (!active) return;
+      const measured = Math.floor(container.clientWidth);
+      if (measured <= 0) return;
+      const width = Math.min(400, measured);
       if (lastWidth === width) return;
       lastWidth = width;
-      container.replaceChildren();
-      googleId.renderButton(container, {
+
+      // GIS may append or replace its own DOM asynchronously. Never render twice
+      // into the same target: late writes to an old generation stay detached.
+      target = document.createElement('div');
+      target.className = 'flex h-full w-full items-center justify-center';
+      target.dataset.googleSigninTarget = '';
+      container.replaceChildren(target);
+      googleId.renderButton(target, {
         type: 'standard',
         theme: 'outline',
         size: 'large',
@@ -146,10 +157,16 @@ export default function GoogleSignInButton({ onCredential, busy = false, priorit
       });
     };
 
-    render();
+    // StrictMode may immediately clean up and replay a new effect. Only the
+    // surviving generation may initialize a visible Google button.
+    queueMicrotask(render);
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(render) : null;
     observer?.observe(container);
-    return () => { observer?.disconnect(); };
+    return () => {
+      active = false;
+      observer?.disconnect();
+      target?.remove();
+    };
   }, [sdkReady, enabled, clientId]);
 
   if (configQuery.isError) {
@@ -160,13 +177,17 @@ export default function GoogleSignInButton({ onCredential, busy = false, priorit
   }
   if (loadError) return <Alert tone="warning">{loadError}</Alert>;
 
-  if (configQuery.isPending || !sdkReady) {
-    return <div role="status" aria-label="Loading Google sign-in" className="flex min-h-11 items-center justify-center rounded-control border border-control-border text-sm text-muted">Continue with Google</div>;
-  }
-
+  const loading = configQuery.isPending || !sdkReady;
   return (
-    <div aria-busy={busy} className={busy ? 'w-full pointer-events-none opacity-60' : 'w-full'}>
-      <div ref={containerRef} className="flex min-h-11 w-full items-center justify-center" />
+    <div
+      aria-busy={busy || loading}
+      className={`relative mx-auto h-11 w-full max-w-auth overflow-hidden ${busy ? 'pointer-events-none opacity-60' : ''}`}
+      data-google-signin-slot
+    >
+      <div data-google-signin-placeholder role="status" aria-label="Loading Google sign-in" className="pointer-events-none absolute inset-x-0 top-0.5 flex h-10 items-center justify-center rounded-small border border-control-border bg-surface text-sm text-muted">
+        Continue with Google
+      </div>
+      <div ref={containerRef} className="flex h-full w-full items-center justify-center" />
     </div>
   );
 }
