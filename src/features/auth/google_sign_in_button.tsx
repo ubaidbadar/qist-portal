@@ -145,6 +145,7 @@ export default function GoogleSignInButton({ onCredential, busy = false, priorit
       // into the same target: late writes to an old generation stay detached.
       target = document.createElement('div');
       target.className = 'flex h-full w-full items-center justify-center';
+      target.dataset.googleSigninTarget = '';
       container.replaceChildren(target);
       googleId.renderButton(target, {
         type: 'standard',
@@ -156,7 +157,9 @@ export default function GoogleSignInButton({ onCredential, busy = false, priorit
       });
     };
 
-    render();
+    // StrictMode may immediately clean up and replay a new effect. Only the
+    // surviving generation may initialize a visible Google button.
+    queueMicrotask(render);
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(render) : null;
     observer?.observe(container);
     return () => {
@@ -181,11 +184,9 @@ export default function GoogleSignInButton({ onCredential, busy = false, priorit
       className={`relative mx-auto h-11 w-full max-w-auth overflow-hidden ${busy ? 'pointer-events-none opacity-60' : ''}`}
       data-google-signin-slot
     >
-      {loading && (
-        <div role="status" aria-label="Loading Google sign-in" className="absolute inset-x-0 top-0.5 flex h-10 items-center justify-center rounded-small border border-control-border bg-surface text-sm text-muted">
-          Continue with Google
-        </div>
-      )}
+      <div data-google-signin-placeholder role="status" aria-label="Loading Google sign-in" className="pointer-events-none absolute inset-x-0 top-0.5 flex h-10 items-center justify-center rounded-small border border-control-border bg-surface text-sm text-muted">
+        Continue with Google
+      </div>
       <div ref={containerRef} className="flex h-full w-full items-center justify-center" />
     </div>
   );

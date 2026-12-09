@@ -240,3 +240,9 @@
     display: none;
   }
 }
+
+/* Keep the loading surface in place until the current official GIS target has content.
+   The placeholder is non-interactive; the real button is always owned by Google. */
+[data-google-signin-slot]:has([data-google-signin-target]:not(:empty)) [data-google-signin-placeholder] {
+  display: none;
+}
