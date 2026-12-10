@@ -66,6 +66,7 @@ interface FieldsProps {
 function PaymentMethodFields({ control, register, errors, disabled }: FieldsProps) {
   const { fields, append, remove } = useFieldArray({ control, name: 'paymentMethods', keyName: 'formKey' });
   const [expanded, setExpanded] = useState<string | null>(null);
+  const methods = useWatch({ control, name: 'paymentMethods' }) as { id: string }[] | undefined;
   return (
     <div className="space-y-3">
       {fields.length === 0 && (
@@ -77,8 +78,8 @@ function PaymentMethodFields({ control, register, errors, disabled }: FieldsProp
       {fields.length > 0 && <ul className="divide-y divide-border rounded-card bg-surface shadow-card">
         {fields.map((field, index) => (
           <PaymentMethodRow key={field.formKey} index={index} control={control} register={register} errors={errors}
-            disabled={disabled} expanded={expanded === field.id}
-            onToggle={() => setExpanded(expanded === field.id ? null : String(field.id))}
+            disabled={disabled} expanded={expanded === methods?.[index]?.id}
+            onToggle={() => { const id = methods?.[index]?.id; setExpanded(id && expanded !== id ? id : null); }}
             onRemove={() => { remove(index); setExpanded(null); }} />
         ))}
       </ul>}
