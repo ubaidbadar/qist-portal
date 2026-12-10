@@ -13,7 +13,7 @@ export default function LoginPage() {
   return (
     <AuthCard
       title="Sign in to Qist"
-      subtitle="Use Google or your email and password to access your shop."
+      subtitle="Sign in with Google or your email and password."
       footer={
         <>
           New to Qist?{' '}
@@ -36,7 +36,7 @@ export default function LoginPage() {
     >
       <GoogleAuthSection redirectTo={from} />
 
-      <div className="my-6 flex items-center gap-3 text-xs font-medium text-muted">
+      <div className="my-4 flex items-center lg:my-6 gap-3 text-xs font-medium text-muted">
         <span className="h-px flex-1 bg-border" />
         <span>OR SIGN IN WITH EMAIL</span>
         <span className="h-px flex-1 bg-border" />
@@ -50,12 +50,12 @@ export default function LoginPage() {
           navigate(from, { replace: true });
         }}
         component={({ register, errors, loading, error }) => (
-          <div className="space-y-5">
+          <div className="space-y-3 lg:space-y-5">
             <Input label="Email address" type="email" autoComplete="username" {...register('email')} error={fieldError(errors, 'email')} />
             <div>
               <PasswordInput label="Password" autoComplete="current-password" {...register('password')} error={fieldError(errors, 'password')} />
               <div className="mt-1 text-end">
-                <Link className={authLinkClasses} to="/forgot-password">Forgot password?</Link>
+                <Link className={`inline-flex min-h-11 items-center text-sm ${authLinkClasses}`} to="/forgot-password">Forgot password?</Link>
               </div>
             </div>
             {error && <Alert tone="danger">{error}</Alert>}

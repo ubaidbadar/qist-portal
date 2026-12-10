@@ -11,10 +11,10 @@ interface AuthCardProps {
 export default function AuthCard({ title, subtitle, children, footer }: AuthCardProps) {
   return (
     <>
-      <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">{title}</h1>
-      {subtitle && <p className="mt-2 leading-relaxed text-muted">{subtitle}</p>}
-      <div className="mt-7">{children}</div>
-      {footer && <p className="mt-5 text-center text-sm text-muted">{footer}</p>}
+      <h1 className="text-2xl font-bold tracking-tight text-ink lg:text-4xl">{title}</h1>
+      {subtitle && <p className="mt-1 text-sm leading-relaxed text-muted lg:mt-2 lg:text-base">{subtitle}</p>}
+      <div className="mt-4 lg:mt-7">{children}</div>
+      {footer && <p className="mt-3 text-center text-sm text-muted lg:mt-5">{footer}</p>}
     </>
   );
 }
