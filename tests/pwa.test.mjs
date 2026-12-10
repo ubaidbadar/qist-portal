@@ -33,7 +33,14 @@ test('manifest has standalone identity and real install icons', async () => {
     assert.ok(icon); const png = await readFile(`dist${icon.src}`);
     assert.equal(png.readUInt32BE(16), size); assert.equal(png.readUInt32BE(20), size);
   }
-  assert.ok(manifest.icons.some((icon) => icon.purpose === 'maskable'));
+  const maskable = manifest.icons.find((icon) => icon.purpose === 'maskable');
+  assert.ok(maskable);
+  const mask = await readFile(`dist${maskable.src}`);
+  assert.equal(mask.readUInt32BE(16), 512); assert.equal(mask.readUInt32BE(20), 512);
+  assert.ok(maskable.src.includes('v2'));
+  const apple = await readFile('dist/icons/qist-v2-apple-180.png');
+  assert.equal(apple.readUInt32BE(16), 180); assert.equal(apple.readUInt32BE(20), 180);
+  assert.match(await readFile('dist/index.html', 'utf8'), /qist-v2-apple-180\.png/);
 });
 test('precache contains only existing public files and hashed build assets', async () => {
   const w = worker(); let pending; w.handlers.install({ waitUntil: (value) => { pending = value; } }); await pending;
