@@ -67,7 +67,7 @@ export default function InventoryPage() {
   };
 
   return (
-    <Page compact title="Inventory" description="Find phones, check stock status, and manage device enrollment." actions={can('stock.write') && <DeviceDrawer />}>
+    <Page branchScoped compact title="Inventory" description="Find phones, check stock status, and manage device enrollment." actions={can('stock.write') && <DeviceDrawer />}>
       <div className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row">
           <div className="flex-1">

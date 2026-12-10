@@ -29,9 +29,9 @@ export default function MobileNav() {
           )}
         </NavLink>
       ))}
-      <NavLink to="/account" className={`${TAB_CLASSES} ${tabTone(accountActive)}`}>
+      <NavLink to="/account" aria-label="Account" className={`${TAB_CLASSES} ${tabTone(accountActive)}`}>
         <span className={`grid h-7 w-11 place-items-center rounded-pill ${accountActive ? 'bg-accent/10' : ''}`}>
-          <Avatar initials={initialsOf(user.fullName)} alt="" size="sm" className="!size-6 !text-xs" />
+          <Avatar initials={initialsOf(user.fullName)} alt="" size="sm" className="size-6! text-xs!" />
         </span>
         Account
       </NavLink>

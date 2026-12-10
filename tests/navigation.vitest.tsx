@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import type { Session } from '@shop/shared';
@@ -64,6 +64,21 @@ describe('portal navigation request budget', () => {
     await waitFor(() => expect(queryClient.isFetching()).toBe(0));
     expect(requests).toHaveLength(1);
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+  it('opens a dedicated account page with existing actions and no additional API calls', async () => {
+    mount('/account');
+    expect(screen.getByRole('heading', { name: 'Account', exact: true })).toBeTruthy();
+    const main = within(document.getElementById('main')!);
+    expect(main.getByText('owner@example.com')).toBeTruthy();
+    expect(main.getByRole('link', { name: 'Inventory' })).toBeTruthy();
+    expect(main.getByRole('link', { name: 'Settings' })).toBeTruthy();
+    expect(main.getByRole('button', { name: 'Sign out' })).toBeTruthy();
+    expect(main.getByRole('button', { name: 'Search pages and customers' })).toBeTruthy();
+    expect(requests).toEqual([]);
+    fireEvent.click(main.getByRole('link', { name: 'Inventory' }));
+    await release();
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+    expect(requests).toEqual(['/devices']);
   });
   it('redirects the legacy signup URL to the single sign-in screen', async () => {
     signOut();

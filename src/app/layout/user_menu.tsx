@@ -20,12 +20,12 @@ export function useAccountActions(): DropdownMenuItem[] {
   });
 
   return [
-        ...(showInstall ? [{ label: 'Install Qist app', icon: Download, onClick: () => void installPortal() }] : []),
-        ...(!user.googleLinked ? [{ label: 'Connect Google', icon: Link2, onClick: () => navigate('/connect-google') }] : []),
-        ...(user.passwordEnabled === false
-          ? [{ label: 'Set password by email', icon: KeyRound, disabled: passwordLink.isPending, onClick: () => passwordLink.mutate() }]
-          : [{ label: 'Change password', icon: KeyRound, onClick: () => navigate(CHANGE_PASSWORD_PATH) }]),
-        { label: 'Sign out', icon: LogOut, danger: true, onClick: () => void logOut() },
+    ...(showInstall ? [{ label: 'Install Qist app', icon: Download, onClick: () => void installPortal() }] : []),
+    ...(!user.googleLinked ? [{ label: 'Connect Google', icon: Link2, onClick: () => navigate('/connect-google') }] : []),
+    ...(user.passwordEnabled === false
+      ? [{ label: 'Set password by email', icon: KeyRound, disabled: passwordLink.isPending, onClick: () => passwordLink.mutate() }]
+      : [{ label: 'Change password', icon: KeyRound, onClick: () => navigate(CHANGE_PASSWORD_PATH) }]),
+    { label: 'Sign out', icon: LogOut, danger: true, onClick: () => void logOut() },
   ];
 }
 

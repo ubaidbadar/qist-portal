@@ -25,7 +25,7 @@ export default function ContractsPage() {
   const list = usePagedList<Contract>(CONTRACTS_KEY, '/contracts', { branchId: allBranches ? undefined : branchId, status: status || undefined });
 
   return (
-    <Page compact title="Contracts" description="Browse installment sales and track contract status." actions={<NewContractButton />}>
+    <Page branchScoped compact title="Contracts" description="Browse installment sales and track contract status." actions={<NewContractButton />}>
       <div className="space-y-4">
         <div role="group" aria-label="Filter contracts" className="flex gap-2 overflow-x-auto pb-1 hide-scrollbar lg:hidden">
           {STATUS_OPTIONS.map((option) => (

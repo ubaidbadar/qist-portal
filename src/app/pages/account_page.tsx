@@ -8,6 +8,7 @@ import useNavItems from '../useNavItems';
 import CommandPalette from '../command_palette/modal';
 import BranchSwitcher from '../layout/branch_switcher';
 import ThemeToggle from '../layout/theme_toggle';
+import Brand from '../layout/brand';
 import { useAccountActions } from '../layout/user_menu';
 
 /** A real screen, rather than another menu layered over the mobile workspace. */
@@ -67,6 +68,7 @@ export default function AccountPage() {
             </ul>
           </Card>
         </section>
+        <div className="flex justify-center pt-3 text-muted"><Brand /></div>
       </div>
     </Page>
   );
