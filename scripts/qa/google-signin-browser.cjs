@@ -90,7 +90,10 @@ async function run() {
           assert.ok(Math.abs(before[i].height - after[i].height) <= 1, name + ' height shift');
         }
         assert.equal(await page.getByLabel('Email address').inputValue(), 'fixture@example.invalid');
+        assert.equal(await slot.count(), 1);
         assert.equal(await slot.locator('iframe').count(), 1);
+        assert.equal(await page.getByRole('button', { name: 'Continue with Google', exact: true }).count(), 0, 'no duplicate first-party Google trigger');
+        assert.equal(await page.getByRole('dialog').count(), 0);
         assert.equal(await page.evaluate(() => window.__gisInitializations), 1);
         if (mobile) await assertLoginFits(page, name + ' loaded');
         await page.screenshot({ path: dir + '/' + name + '-loaded.png' });

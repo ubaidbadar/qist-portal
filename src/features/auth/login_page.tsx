@@ -1,6 +1,6 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { loginSchema, type Session } from '@shop/shared';
-import { Alert, Button, fieldError, Form, Input, Modal, PasswordInput } from '../../ui';
+import { Alert, Button, fieldError, Form, Input, PasswordInput } from '../../ui';
 import { apiPost } from '../../config/api';
 import { signIn } from '../../auth';
 import AuthCard, { authLinkClasses } from './auth_card';
@@ -14,25 +14,7 @@ export default function LoginPage() {
     <AuthCard
       title="Sign in to Qist"
       subtitle="Sign in with Google or your email and password."
-      footer={
-        <>
-          New to Qist?{' '}
-          <Modal
-            title="Continue with Google"
-            component={({ open }) => (
-              <Button variant="link" size="md" className="p-0 align-baseline" onClick={open}>
-                Continue with Google
-              </Button>
-            )}
-          >
-            <p className="mb-5 text-sm leading-relaxed text-muted">
-              Choose your Google account to sign in, or set up your shop if you're new to Qist.
-            </p>
-            <GoogleAuthSection redirectTo={from} priority={1} />
-          </Modal>
-          {' '}to set up your shop.
-        </>
-      }
+      footer="New to Qist? Use Google above to set up your shop."
     >
       <GoogleAuthSection redirectTo={from} />
 
