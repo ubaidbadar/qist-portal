@@ -21,6 +21,12 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin || request.headers.has('Authorization') || url.pathname.startsWith('/api/')) return;
+  // Android WebAPK updates read the manifest, so never let an old worker pin its theme or icons.
+  if (url.pathname === '/manifest.webmanifest') {
+    event.respondWith(fetch(request, { cache: 'no-store' }).catch(async () =>
+      (await caches.open(CACHE_NAME)).match('/manifest.webmanifest')));
+    return;
+  }
   if (request.mode === 'navigate') {
     event.respondWith(fetch(request).catch(async () =>
       (await caches.open(CACHE_NAME)).match('/offline.html')));

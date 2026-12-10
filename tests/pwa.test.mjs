@@ -29,6 +29,9 @@ async function respond(worker, request) {
 test('manifest has standalone identity and real install icons', async () => {
   const manifest = JSON.parse(await readFile('dist/manifest.webmanifest', 'utf8'));
   assert.equal(manifest.display, 'standalone'); assert.equal(manifest.scope, '/'); assert.equal(manifest.id, '/');
+  assert.equal(manifest.theme_color, '#FFFFFF');
+  assert.match(await readFile('dist/index.html', 'utf8'), /name="theme-color" content="#FFFFFF"/);
+  assert.match(await readFile('dist/offline.html', 'utf8'), /name="theme-color" content="#FFFFFF"/);
   for (const size of [192, 512]) {
     const icon = manifest.icons.find((icon) => icon.sizes === `${size}x${size}` && icon.purpose === 'any');
     assert.ok(icon); const png = await readFile(`dist${icon.src}`);
@@ -106,6 +109,14 @@ test('offline deep links show a branded fallback without caching page responses'
   assert.equal(await response.text(), 'offline page'); assert.equal(w.writes.length, 0);
   const online = worker(); const live = await respond(online, request('https://portal.test/payments', { mode: 'navigate' }));
   assert.equal(await live.text(), 'network'); assert.equal(online.writes.length, 0);
+});
+test('manifest updates are network-first even with an existing service worker', async () => {
+  const req = request('https://portal.test/manifest.webmanifest');
+  const online = worker();
+  assert.equal(await (await respond(online, req)).text(), 'network');
+  assert.equal(online.requests.length, 1);
+  const offline = worker({ online: false });
+  assert.equal(await (await respond(offline, req)).text(), 'static asset');
 });
 test('only known static assets are served from cache', async () => {
   const w = worker({ online: false });
