@@ -14,7 +14,7 @@ const date = '2026-12-09';
 const time = date + 'T10:00:00.000Z';
 const branch = { _id: branchId, name: 'Main branch', active: true };
 const user = { _id: id, role: 'owner', fullName: 'Demo Owner', email: 'demo@example.invalid', emailVerifiedAt: time, mustChangePassword: false, googleLinked: true };
-const org = { _id: id, name: 'Demo Mobile Shop', updatedAt: time, logoUpdatedAt: null };
+const org = { _id: id, name: 'Demo Mobile Shop', updatedAt: time, logoUpdatedAt: null, paymentMethods: [{ id: 'af2d744a-42ee-40b2-89f6-512008ddac0b', kind: 'cash', enabled: true }] };
 const me = { user, org, branches: [branch] };
 const session = { ...me, accessToken: 'fixture.' + Buffer.from(JSON.stringify({ exp: 4102444800 })).toString('base64url') + '.fixture' };
 const customer = { _id: customerId, fullName: 'Ahmed Demo', cnic: '3310012345671', phone: '03001234567', altPhone: '', address: 'Demo address', homeBranch: branch, guarantors: [], createdAt: time };
@@ -33,7 +33,8 @@ const responses = {
   '/contracts': paged([contract]), ['/contracts/' + id]: detail,
   '/payments/overview': { ...paged([payment]), collections }, ['/payments/' + paymentId]: payment,
   '/devices': paged([device]), '/org': org, '/users/overview': { members: [], branches: [branch] },
-  '/locks/overdue': [overdue], '/commands': paged([]), '/plans': [],
+  '/locks/overdue': [overdue], '/commands': paged([]), '/plans': [], '/branches': [branch],
+  '/org/documents': { available: false, policy: { enabled: false, customerUploads: true, maxFileBytes: 10485760, maxFiles: 20, retentionDays: 365, retentionNotice: 'Documents are retained for the contract and the stated retention period.' } },
 };
 const screens = [
   ['dashboard', '/', 'Dashboard'], ['customers', '/customers', 'Customers'],
@@ -75,7 +76,48 @@ async function run() {
           await checkWidth(page, name + '/' + screen);
           await page.screenshot({ path: dir + '/' + name + '-' + screen + '.png', fullPage: false });
         }
+        const themeColor = await page.locator('meta[name="theme-color"]').getAttribute('content');
+        assert.equal(themeColor.toUpperCase(), colorScheme === 'dark' ? '#242B36' : '#FFFFFF', name + ' theme chrome');
+        for (const [tab, title, marker] of [
+          ['organization', 'Business details', 'Business name'],
+          ['payments', 'Payment methods', 'Save payment methods'],
+          ['plans', 'Installment plans', 'No plans yet'],
+          ['branches', 'Branches', 'Main branch'],
+          ['team', 'Staff', 'Add staff'],
+          ['documents', 'Documents', 'Enable document uploads'],
+        ]) {
+          await page.goto(root + '/settings?tab=' + tab, { waitUntil: 'networkidle' });
+          await page.getByRole('heading', { level: 1, name: mobile ? title : 'Settings', exact: true }).waitFor({ state: 'visible' });
+          assert.equal(await page.getByRole('navigation', { name: 'Mobile main' }).isVisible(), false, name + ' settings nav ' + tab);
+          // A populated form or list must be present, not merely a successful page heading.
+          if (tab === 'organization' || tab === 'documents') await page.getByLabel(marker, { exact: false }).first().waitFor({ state: 'visible' });
+          else if (tab === 'payments') await page.getByRole('button', { name: marker }).waitFor({ state: 'visible' });
+          else if (tab === 'plans') await page.getByText(marker, { exact: true }).waitFor({ state: 'visible' });
+          else if (tab === 'branches') await page.getByText(marker, { exact: true }).last().waitFor({ state: 'visible' });
+          else await page.getByRole('heading', { name: 'Team', exact: true }).waitFor({ state: mobile ? 'hidden' : 'visible' });
+          await checkWidth(page, name + '/settings/' + tab);
+          await page.screenshot({ path: dir + '/' + name + '-settings-' + tab + '.png' });
+          if (tab === 'payments') {
+            const cash = page.getByRole('button', { name: /Cash at shop/ });
+            assert.equal(await cash.getAttribute('aria-expanded'), 'false');
+            await cash.click();
+            await page.getByLabel('Method', { exact: true }).waitFor({ state: 'visible' });
+            await cash.click();
+            await page.getByRole('button', { name: 'Add payment method' }).click();
+            await page.locator('fieldset:visible').getByLabel('Method', { exact: true }).waitFor({ state: 'visible' });
+            await page.screenshot({ path: dir + '/' + name + '-settings-payment-editor.png' });
+          }
+          if (mobile) {
+            await page.getByRole('link', { name: 'All settings' }).click();
+            await page.getByRole('heading', { level: 1, name: 'Settings', exact: true }).waitFor({ state: 'visible' });
+          }
+        }
         if (mobile) {
+          await page.goto(root + '/settings', { waitUntil: 'networkidle' });
+          await page.getByRole('navigation', { name: 'Mobile settings sections' }).getByRole('button', { name: 'Documents' }).click();
+          await page.getByRole('heading', { level: 1, name: 'Documents' }).waitFor({ state: 'visible' });
+          await page.goBack();
+          await page.getByRole('heading', { level: 1, name: 'Settings' }).waitFor({ state: 'visible' });
           await page.goto(root + '/contracts/' + id, { waitUntil: 'networkidle' });
           await page.getByRole('button', { name: 'Device', exact: true }).click();
           await page.getByRole('heading', { name: 'Phone controls' }).waitFor({ state: 'visible' });

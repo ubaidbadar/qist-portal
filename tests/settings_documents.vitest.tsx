@@ -66,8 +66,8 @@ test('settings uses grouped desktop navigation and mobile drill-down, preserving
   const desktop = within(screen.getByRole('navigation', { name: 'Settings' }));
   expect(desktop.getByRole('button', { name: 'Organization' })).toBeTruthy();
   expect(desktop.getByRole('button', { name: 'Staff' })).toBeTruthy();
-  fireEvent.click(mobile.getByRole('button', { name: 'All settings' }));
-  expect(mobile.getByRole('button', { name: 'Organization' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('link', { name: 'All settings' }));
+  expect(within(screen.getByRole('navigation', { name: 'Mobile settings sections' })).getByRole('button', { name: 'Organization' })).toBeTruthy();
 });
 
 test('business name and staged logo are submitted together once, only on Save changes', async () => {

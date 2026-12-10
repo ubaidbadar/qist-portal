@@ -1,7 +1,7 @@
 name: Native portal browser QA
 on:
   push:
-    branches: ['design/native-mobile-portal']
+    branches: ['design/native-mobile-portal', 'design/native-mobile-polish']
   pull_request:
     branches: [main]
 permissions:
