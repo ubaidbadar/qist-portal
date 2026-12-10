@@ -123,7 +123,9 @@ async function run() {
           await snapshot(screen);
         }
         const themeColor = await page.locator('meta[name="theme-color"]').getAttribute('content');
-        assert.equal(themeColor.toUpperCase(), colorScheme === 'dark' ? '#242B36' : '#FFFFFF', name + ' theme chrome');
+        // The production CSS optimizer legitimately shortens #FFFFFF to #fff.
+        const normalizeColor = (color) => color.toUpperCase().replace(/^#([0-9A-F])([0-9A-F])([0-9A-F])$/, '#$1$1$2$2$3$3');
+        assert.equal(normalizeColor(themeColor), colorScheme === 'dark' ? '#242B36' : '#FFFFFF', name + ' theme chrome');
         for (const [tab, title, marker] of [
           ['organization', 'Business details', 'Business name'],
           ['payments', 'Payment methods', 'Save payment methods'],
