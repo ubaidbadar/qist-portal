@@ -73,7 +73,15 @@ describe('portal navigation request budget', () => {
     expect(main.getByRole('link', { name: 'Inventory' })).toBeTruthy();
     expect(main.getByRole('link', { name: 'Settings' })).toBeTruthy();
     expect(main.getByRole('button', { name: 'Sign out' })).toBeTruthy();
-    expect(main.getByRole('button', { name: 'Search pages and customers' })).toBeTruthy();
+    const search = main.getByRole('button', { name: 'Search pages and customers' });
+    const heading = main.getByRole('heading', { name: 'Account', exact: true });
+    expect(heading.closest('header')?.contains(search)).toBe(true);
+    expect(search.textContent).toBe('');
+    expect(screen.getByRole('navigation', { name: 'Mobile main' }).classList.contains('border-t')).toBe(false);
+    fireEvent.click(search);
+    expect(await screen.findByRole('combobox', { name: 'Search pages and customers' })).toBeTruthy();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('combobox', { name: 'Search pages and customers' })).toBeNull());
     expect(requests).toEqual([]);
     fireEvent.click(main.getByRole('link', { name: 'Inventory' }));
     await release();
