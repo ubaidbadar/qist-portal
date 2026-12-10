@@ -1,7 +1,9 @@
 import { Link, useSearchParams } from 'react-router-dom';
-import { Search, SearchX, Users, UserRound } from 'lucide-react';
+import { ChevronRight, Search, SearchX, Users } from 'lucide-react';
 import { formatCnic, formatMobile, type Customer } from '@shop/shared';
-import { EmptyState, Input } from '../../ui';
+import { Avatar, EmptyState, Input } from '../../ui';
+import { useActiveBranch } from '../../auth';
+import { initialsOf } from '../../shared/labels';
 import useDebouncedValue from '../../hooks/useDebouncedValue';
 import usePagedList from '../../hooks/usePagedList';
 import DataTable, { type Column } from '../../shared/data_table';
@@ -30,17 +32,18 @@ const COLUMNS: Column<Customer>[] = [
 
 /** Every customer of the retailer, whichever branch they came from. The search lives in the URL. */
 export default function CustomersPage() {
+  const { branchId, branches } = useActiveBranch();
   const [params, setParams] = useSearchParams();
   const q = params.get('q') ?? '';
   const search = useDebouncedValue(q.trim());
   const list = usePagedList<Customer>(CUSTOMERS_KEY, '/customers', { q: search || undefined });
 
   return (
-    <Page title="Customers" description="Find customer records and open their installment history." actions={<CustomerDrawer />}>
+    <Page compact title="Customers" description="Find customer records and open their installment history." actions={<CustomerDrawer />}>
       <div className="space-y-4">
         <Input
           icon={Search}
-          label="Search customers"
+          aria-label="Search customers"
           placeholder="Search by name, CNIC or mobile"
           value={q}
           onChange={(event) => setParams(event.target.value ? { q: event.target.value } : {}, { replace: true })}
@@ -50,9 +53,11 @@ export default function CustomersPage() {
             <DataTable
               rows={rows}
               columns={COLUMNS}
-              mobileRow={(customer) => <MobileRecord icon={UserRound}
+              mobileRow={(customer) => <MobileRecord leading={<Avatar initials={initialsOf(customer.fullName)} alt="" />}
                 title={<Link to={`/customers/${customer._id}`}>{customer.fullName}</Link>}
-                subtitle={formatMobile(customer.phone)} detail={customer.homeBranch?.name} />}
+                subtitle={formatMobile(customer.phone)}
+                detail={branches.length > 1 && customer.homeBranch?._id !== branchId ? customer.homeBranch?.name : undefined}
+                aside={<ChevronRight size={17} className="text-muted" aria-hidden="true" />} />}
               rowKey={(customer) => customer._id}
               rowHref={(customer) => `/customers/${customer._id}`}
               hasMore={list.hasNextPage}

@@ -67,7 +67,7 @@ export default function DataTable<T>({ rows, columns, rowKey, mobileRow, rowHref
 
       <ul className="divide-y divide-border lg:hidden">
         {rows.map((row) => (
-          <li key={rowKey(row)} onClick={openRow(row)} className={`px-3 py-3 ${clickable}`}>
+          <li key={rowKey(row)} onClick={openRow(row)} className={`px-3 py-2.5 ${clickable}`}>
             {mobileRow ? mobileRow(row) : <div className="space-y-3"><div className="text-ink">{titleColumn.cell(row)}</div>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
               {detailColumns

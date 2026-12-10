@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { Smartphone } from 'lucide-react';
 import MobileRecord from '../../shared/mobile_record';
 import type { Contract } from '@shop/shared';
 import type { Column } from '../../shared/data_table';
@@ -32,11 +31,10 @@ export function contractColumns({ showBranch, showCustomer }: { showBranch: bool
 export function MobileContractRow({ contract, showCustomer, showBranch }: { contract: Contract; showCustomer: boolean; showBranch: boolean }) {
   return (
     <MobileRecord
-      icon={Smartphone}
-      title={<Link to={`/contracts/${contract._id}`}>{showCustomer ? contract.customerName : contract.deviceLabel}</Link>}
-      subtitle={showCustomer ? contract.deviceLabel : scheduleLabel(contract.count, contract.frequency)}
+      title={<Link to={`/contracts/${contract._id}`}>{contract.deviceLabel}</Link>}
+      subtitle={showCustomer ? contract.customerName : scheduleLabel(contract.count, contract.frequency)}
       detail={showBranch ? contract.branch?.name : undefined}
-      aside={<><MoneyText amount={contract.totalPayable} /><StatusBadge status={contract.status} /></>}
+      aside={<><span className="text-xs font-normal text-muted">{contract.status === 'active' ? 'Installment balance' : 'Total'}</span><MoneyText amount={contract.status === 'active' ? Math.max(0, contract.totalPayable - contract.paidTotal) : contract.totalPayable} /><StatusBadge status={contract.status} /></>}
     />
   );
 }

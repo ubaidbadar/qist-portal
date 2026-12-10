@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 
 interface MobileRecordProps {
-  icon: LucideIcon;
+  icon?: LucideIcon;
+  leading?: ReactNode;
   title: ReactNode;
   subtitle?: ReactNode;
   detail?: ReactNode;
@@ -10,12 +11,12 @@ interface MobileRecordProps {
 }
 
 /** Shared compact record presentation, with a single visual hierarchy for touch lists. */
-export default function MobileRecord({ icon: Icon, title, subtitle, detail, aside }: MobileRecordProps) {
+export default function MobileRecord({ icon: Icon, leading, title, subtitle, detail, aside }: MobileRecordProps) {
   return (
     <div className="flex min-h-14 items-center gap-3">
-      <span className="grid size-11 shrink-0 place-items-center rounded-control bg-accent/10 text-accent">
-        <Icon size={21} aria-hidden="true" />
-      </span>
+      {leading ?? (Icon && <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent/10 text-accent">
+        <Icon size={19} aria-hidden="true" />
+      </span>)}
       <div className="min-w-0 flex-1 space-y-1">
         <div className="break-words font-semibold leading-tight text-ink">{title}</div>
         {subtitle && <p className="break-words text-sm leading-tight text-muted">{subtitle}</p>}
