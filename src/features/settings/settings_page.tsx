@@ -1,6 +1,5 @@
 import { useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Building2, ChevronRight, CreditCard, FileCheck2, MapPin, NotebookTabs, Users } from 'lucide-react';
-import { Button } from '../../ui';
+import { Building2, ChevronRight, CreditCard, FileCheck2, MapPin, NotebookTabs, Users } from 'lucide-react';
 import Page from '../../shared/page';
 import BranchesTab from './branches_tab';
 import OrganizationTab from './organization_tab';
@@ -39,14 +38,13 @@ export default function SettingsPage() {
     next.set('tab', id);
     setParams(next);
   };
+  const isDetail = params.has('tab');
   return (
-    <Page title="Settings" description="Manage your business and the way your team works.">
-      <div className="grid items-start gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
-        <nav aria-label="Mobile settings sections" className="space-y-4 lg:hidden">
-          {params.has('tab') ? (
-            <Button variant="ghost" icon={ArrowLeft} onClick={() => setParams({})}>All settings</Button>
-          ) : (
-            ['BUSINESS', 'RECORDS', 'TEAM'].map((group) => (
+    <Page title="Settings" compact description="Manage your business and the way your team works."
+      mobileDetail={isDetail ? { title: active.id === 'organization' ? 'Business details' : active.label, backTo: '/settings', backLabel: 'All settings' } : undefined}>
+      <div className="grid items-start gap-4 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
+        {!isDetail && <nav aria-label="Mobile settings sections" className="space-y-4 lg:hidden">
+            {['BUSINESS', 'RECORDS', 'TEAM'].map((group) => (
               <div key={group} className="space-y-2">
                 <p className="px-1 text-xs font-semibold text-muted">{group}</p>
                 <ul className="divide-y divide-border rounded-card bg-surface shadow-card">
@@ -60,9 +58,8 @@ export default function SettingsPage() {
                   ))}
                 </ul>
               </div>
-            ))
-          )}
-        </nav>
+            ))}
+        </nav>}
         <nav aria-label="Settings" className="hidden space-y-6 lg:block">
           {['BUSINESS', 'RECORDS', 'TEAM'].map((group) => (
             <div key={group}>
@@ -85,7 +82,7 @@ export default function SettingsPage() {
             </div>
           ))}
         </nav>
-        <section aria-label={active.label} className={`min-w-0 space-y-6 ${params.has('tab') ? '' : 'hidden lg:block'}`}>
+        <section aria-label={active.label} className={`min-w-0 space-y-4 lg:space-y-6 ${isDetail ? '' : 'hidden lg:block'}`}>
           <Content />
         </section>
       </div>

@@ -13,27 +13,37 @@ interface PageProps {
   breadcrumbs?: Breadcrumb[];
   /** The page's primary action(s), shown at the right of the header. */
   actions?: ReactNode;
+  compact?: boolean;
+  mobileDetail?: { title: string; backTo: string; backLabel: string };
   children: ReactNode;
 }
 
 /** Every screen's frame: title and actions above a shared content column. */
-export default function Page({ title, description, breadcrumbs, actions, children }: PageProps) {
+export default function Page({ title, description, breadcrumbs, actions, compact = false, mobileDetail, children }: PageProps) {
   const parent = breadcrumbs?.slice().reverse().find((item) => item.to);
   return (
-    <div className={`mx-auto max-w-7xl px-4 pb-6 ${parent ? 'pt-[calc(1rem+env(safe-area-inset-top))]' : 'pt-4'} sm:px-6 lg:px-8 lg:pb-12 lg:pt-8`}>
-      <header className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 lg:mb-7 lg:border-b lg:border-border lg:pb-5">
-        <div className="min-w-0">
+    <div className={`mx-auto max-w-7xl px-4 pb-6 ${mobileDetail ? 'pt-0' : parent ? 'pt-[calc(1rem+env(safe-area-inset-top))]' : 'pt-3'} sm:px-6 lg:px-8 lg:pb-12 lg:pt-8`}>
+      <header className={`mb-4 flex-wrap items-center justify-between gap-x-3 gap-y-2 lg:mb-7 lg:items-end lg:gap-x-6 lg:gap-y-4 lg:border-b lg:border-border lg:pb-5 ${mobileDetail ? 'hidden lg:flex' : 'flex'}`}>
+        <div className={`min-w-0 ${compact ? 'flex-1' : 'w-full lg:w-auto'}`}>
           {parent?.to && (
-            <Link to={parent.to} className="mb-2 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-accent lg:hidden">
+            <Link to={parent.to} className="mb-1 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-accent lg:hidden">
               <ArrowLeft size={20} aria-hidden="true" />{parent.label}
             </Link>
           )}
           {breadcrumbs && <Breadcrumbs items={breadcrumbs} />}
           <h1 className="break-words text-2xl font-semibold tracking-tight text-ink lg:text-3xl">{title}</h1>
-          {description && <p className="mt-1 max-w-prose text-sm leading-relaxed text-muted">{description}</p>}
+          {description && <p className={`mt-1 max-w-prose text-sm leading-relaxed text-muted ${compact ? 'sr-only lg:not-sr-only' : ''}`}>{description}</p>}
         </div>
-        {actions && <div className="flex w-full min-w-0 flex-wrap items-center gap-2 lg:w-auto">{actions}</div>}
+        {actions && <div className={`flex min-w-0 flex-wrap items-center gap-2 ${compact ? 'shrink-0' : 'w-full lg:w-auto'}`}>{actions}</div>}
       </header>
+      {mobileDetail && (
+        <header className="sticky top-0 z-30 -mx-4 mb-4 flex min-h-14 items-center gap-2 border-b border-border bg-surface px-3 pt-[env(safe-area-inset-top)] sm:-mx-6 lg:hidden">
+          <Link to={mobileDetail.backTo} aria-label={mobileDetail.backLabel} replace className="grid size-11 shrink-0 place-items-center rounded-pill text-ink active:bg-border">
+            <ArrowLeft size={22} aria-hidden="true" />
+          </Link>
+          <h1 className="min-w-0 break-words text-lg font-semibold text-ink">{mobileDetail.title}</h1>
+        </header>
+      )}
       {children}
     </div>
   );

@@ -18,13 +18,13 @@ export interface EmptyStateProps {
 
 export default function EmptyState({ icon: Icon, title, description, action, tone = 'neutral', className = '' }: EmptyStateProps) {
   return (
-    <div className={`flex flex-col items-center justify-center px-6 py-12 text-center ${className}`}>
-      <span className={`mb-4 flex size-12 items-center justify-center rounded-full ${tones[tone]}`}>
-        <Icon size={22} aria-hidden="true" />
+    <div className={`flex flex-col items-center justify-center px-4 py-7 text-center lg:px-6 lg:py-12 ${className}`}>
+      <span className={`mb-3 flex size-10 lg:mb-4 lg:size-12 items-center justify-center rounded-full ${tones[tone]}`}>
+        <Icon size={20} aria-hidden="true" />
       </span>
       <h3 className="text-base font-semibold text-ink">{title}</h3>
       {description && <p className="mt-1 max-w-sm text-sm text-muted">{description}</p>}
-      {action && <div className="mt-5">{action}</div>}
+      {action && <div className="mt-3 lg:mt-5">{action}</div>}
     </div>
   );
 }

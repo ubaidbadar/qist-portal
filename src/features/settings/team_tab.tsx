@@ -15,8 +15,9 @@ export default function TeamTab() {
   return (
     <section className="space-y-4">
       <SectionHeader
+        detail
         title="Team"
-        description="Managers and staff work only in the branches you give them."
+        description="Manage staff and branch access."
         action={<MemberDrawer branches={activeBranches} />}
       />
       <QueryView query={query} skeleton={<ListSkeleton rows={3} />}>
