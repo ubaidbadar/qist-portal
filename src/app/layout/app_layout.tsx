@@ -6,9 +6,11 @@ import Sidebar from './sidebar';
 import VerifyEmailBanner from './verify_email_banner';
 
 export default function AppLayout() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const sale = pathname === '/contracts/new';
   const detail = /^\/(customers|contracts)\/[^/]+$/.test(pathname);
+  const settingsDetail = pathname === '/settings' && new URLSearchParams(search).has('tab');
+  const hideNavigation = sale || settingsDetail;
 
   return (
     <div className="portal-shell flex min-h-dvh bg-canvas">
@@ -19,8 +21,8 @@ export default function AppLayout() {
         Skip to content
       </a>
       <Sidebar />
-      <div className={`flex min-w-0 flex-1 flex-col ${sale ? 'pb-[env(safe-area-inset-bottom)]' : 'pb-[calc(4.5rem+env(safe-area-inset-bottom))]'} lg:pb-0`}>
-        {!detail && <MobileTopBar />}
+      <div className={`flex min-w-0 flex-1 flex-col ${hideNavigation ? 'pb-[env(safe-area-inset-bottom)]' : 'pb-[calc(4.5rem+env(safe-area-inset-bottom))]'} lg:pb-0`}>
+        {!detail && !settingsDetail && <MobileTopBar />}
         <main id="main" tabIndex={-1} className="flex-1">
           <VerifyEmailBanner />
           {/* Keyed by path so a crashed page recovers when the user navigates away. */}
@@ -29,7 +31,7 @@ export default function AppLayout() {
           </ErrorBoundary>
         </main>
       </div>
-      {!sale && <MobileNav />}
+      {!hideNavigation && <MobileNav />}
     </div>
   );
 }

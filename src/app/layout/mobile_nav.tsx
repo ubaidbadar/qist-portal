@@ -5,7 +5,7 @@ import type { NavItem } from '../nav_items';
 import useNavItems from '../useNavItems';
 import ThemeToggle from './theme_toggle';
 
-const TAB_CLASSES = 'flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 px-0.5 text-center text-xs leading-tight transition-colors duration-150 active:bg-canvas';
+const TAB_CLASSES = 'flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 px-0.5 text-center text-xs leading-tight transition-colors duration-150 active:bg-canvas';
 const tabTone = (isActive: boolean) => (isActive ? 'font-semibold text-accent' : 'font-medium text-muted hover:text-ink');
 
 /** Bottom tab bar below lg: the primary pages plus a "More" sheet for the rest. */

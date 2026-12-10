@@ -34,8 +34,8 @@ export default function PaymentsPage() {
   const query = useInfiniteQuery(paymentsOverviewQuery(date, branch));
 
   return (
-    <Page title="Payments" description="Record installments, review collections, and open receipts." actions={<PaymentLauncher />}>
-      <div className="space-y-6">
+    <Page compact title="Payments" description="Record installments, review collections, and open receipts." actions={<PaymentLauncher />}>
+      <div className="space-y-4 lg:space-y-6">
         <div className="max-w-56">
           <Input
             label="Collection date"
@@ -46,13 +46,13 @@ export default function PaymentsPage() {
           />
         </div>
         <QueryView query={query} skeleton={
-          <div className="space-y-6" role="status" aria-label="Loading payments">
+          <div className="space-y-4 lg:space-y-6" role="status" aria-label="Loading payments">
             <SummarySkeleton className="grid gap-4 md:grid-cols-3" />
             <ListSkeleton rows={4} />
           </div>
         }>
           {(loaded) => (
-            <div className="space-y-6">
+            <div className="space-y-4 lg:space-y-6">
               <CollectionsSummary collections={loaded.pages[0].collections} />
             <DataTable
               rows={loaded.pages.flatMap((page) => page.items)}
@@ -79,7 +79,7 @@ export default function PaymentsPage() {
 function CollectionsSummary({ collections }: { collections: Collections }) {
   return (
     <div className="grid gap-3 lg:grid-cols-3">
-      <StatCard label="Collected" value={<MoneyText amount={collections.total} />} icon={Wallet} hint={`${collections.count} receipts, voids left out`} tone="success" />
+      <StatCard label="Collected" value={<MoneyText amount={collections.total} />} icon={Wallet} hint={`${collections.count} receipts · excludes voids`} tone="success" />
       <div className="lg:hidden">
         <details className="group rounded-card bg-surface shadow-card">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 text-sm font-medium text-ink">

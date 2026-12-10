@@ -92,16 +92,16 @@ function OrganizationForm({ org }: { org: Org }) {
           </Button>
         }
       >
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-control border border-border bg-canvas">
+        <div className="flex flex-col items-center gap-3 lg:flex-row lg:flex-wrap lg:gap-4">
+          <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-surface lg:rounded-control lg:bg-canvas">
             {shownLogo ? (
               <img src={shownLogo} alt="Shop logo preview" className="size-full object-contain" />
             ) : (
               <ImagePlus size={28} className="text-muted" aria-hidden="true" />
             )}
           </div>
-          <div className="min-w-0 space-y-2">
-            <div className="flex flex-wrap gap-2">
+          <div className="min-w-0 space-y-2 text-center lg:text-start">
+            <div className="flex flex-wrap justify-center gap-2 lg:justify-start">
               <Button
                 type="button"
                 variant="outline"
@@ -139,7 +139,7 @@ function OrganizationForm({ org }: { org: Org }) {
             </p>
           </div>
         </div>
-        <div className="border-t border-border pt-6">
+        <div className="rounded-card bg-surface p-4 lg:rounded-none lg:border-t lg:border-border lg:bg-transparent lg:px-0 lg:pb-0 lg:pt-6">
           <Input
             label="Business name"
             required

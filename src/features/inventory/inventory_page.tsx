@@ -47,7 +47,7 @@ function deviceColumns({ showBranch, showCost }: { showBranch: boolean; showCost
 /** The stock of the branch chosen in the switcher (owners can see all branches at once). Filters live in the URL. */
 export default function InventoryPage() {
   const can = useCan();
-  const { branchId } = useActiveBranch();
+  const { branchId, branches } = useActiveBranch();
   const [params, setParams] = useSearchParams();
   const q = params.get('q') ?? '';
   const status = params.get('status') ?? 'in_stock';
@@ -67,7 +67,7 @@ export default function InventoryPage() {
   };
 
   return (
-    <Page title="Inventory" description="Find phones, check stock status, and manage device enrollment." actions={can('stock.write') && <DeviceDrawer />}>
+    <Page compact title="Inventory" description="Find phones, check stock status, and manage device enrollment." actions={can('stock.write') && <DeviceDrawer />}>
       <div className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row">
           <div className="flex-1">
@@ -85,7 +85,7 @@ export default function InventoryPage() {
               mobileRow={(device) => (
                 <div className="space-y-3">
                   <MobileRecord icon={Smartphone} title={`${device.brand} ${device.model}`}
-                    subtitle={[device.storage, device.color, allBranches ? device.branch?.name : null].filter(Boolean).join(' · ')}
+                    subtitle={[device.storage, device.color, allBranches && branches.length > 1 ? device.branch?.name : null].filter(Boolean).join(' · ')}
                     detail={device.imeis[0]} aside={<StatusBadge status={device.stockStatus} />} />
                   <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2">
                     <div className="flex flex-wrap items-center gap-2">

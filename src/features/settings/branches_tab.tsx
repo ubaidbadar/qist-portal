@@ -13,8 +13,9 @@ export default function BranchesTab() {
   return (
     <section className="space-y-4">
       <SectionHeader
+        detail
         title="Branches"
-        description="Each branch has its own stock, sales and receipts. Customers are shared by all branches."
+        description="Each branch has its own stock, sales and receipts. Customers are shared."
         action={<BranchDrawer />}
       />
       <QueryView query={query} skeleton={<ListSkeleton rows={2} />}>

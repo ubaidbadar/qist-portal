@@ -16,8 +16,9 @@ export default function PlansTab() {
   return (
     <section className="space-y-4">
       <SectionHeader
+        detail
         title="Installment plans"
-        description="Ready-made terms every branch sells on. Changing a plan affects new sales only."
+        description="Plans apply to new sales only."
         action={<PlanDrawer />}
       />
       <QueryView query={query} skeleton={<ListSkeleton rows={2} />}>

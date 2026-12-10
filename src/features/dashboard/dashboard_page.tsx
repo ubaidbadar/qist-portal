@@ -23,10 +23,10 @@ export default function DashboardPage() {
   const query = useQuery(dashboardQuery(date, branch));
 
   return (
-    <Page title="Dashboard" description="Track collections, overdue installments, and recent sales." actions={<><NewContractButton className="flex-1 lg:flex-none" /><PaymentLauncher className="flex-1 lg:hidden" /></>}>
-      <div className="space-y-5">
+    <Page title="Dashboard" description="Today's collections and overdue installments." actions={<><NewContractButton className="flex-1 lg:flex-none" /><PaymentLauncher className="flex-1 lg:hidden" variant="outline" /></>}>
+      <div className="space-y-4 lg:space-y-5">
         <QueryView query={query} skeleton={
-          <div className="space-y-5" role="status" aria-label="Loading dashboard">
+          <div className="space-y-4 lg:space-y-5" role="status" aria-label="Loading dashboard">
             <SummarySkeleton className="lg:hidden" compact />
             <SummarySkeleton className="hidden gap-4 lg:grid lg:grid-cols-2 xl:grid-cols-3" />
             <div className="grid gap-5 lg:grid-cols-2" aria-hidden="true">
@@ -76,11 +76,11 @@ export default function DashboardPage() {
                   tone="warning"
                 />
               </section>
-              <div className="mt-5 grid items-stretch gap-5 lg:grid-cols-2">
+              <div className="mt-4 grid items-stretch gap-4 lg:mt-5 lg:gap-5 lg:grid-cols-2">
                 <AttentionPanel accounts={snapshot.overdue} />
                 <PaymentsPanel payments={snapshot.payments} />
               </div>
-              <div className="mt-5">
+              <div className="mt-4 lg:mt-5">
                 <ContractsPanel contracts={snapshot.contracts} />
               </div>
             </>
