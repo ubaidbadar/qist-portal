@@ -194,7 +194,11 @@ async function run() {
           await page.goto(root + '/', { waitUntil: 'networkidle' });
           await page.getByRole('link', { name: 'Account', exact: true }).click();
           await page.getByRole('heading', { name: 'Account', exact: true }).waitFor({ state: 'visible' });
-          await page.getByRole('button', { name: 'Search pages and customers', exact: true }).click();
+          const accountSearch = page.locator('main header').getByRole('button', { name: 'Search pages and customers', exact: true });
+          assert.equal(await accountSearch.innerText(), '');
+          const navBorder = await page.getByRole('navigation', { name: 'Mobile main' }).evaluate(el => getComputedStyle(el).borderTopWidth);
+          assert.equal(navBorder, '0px');
+          await accountSearch.click();
           await page.getByRole('combobox', { name: 'Search pages and customers' }).waitFor({ state: 'visible' });
           await page.keyboard.press('Escape');
           await page.getByRole('dialog').waitFor({ state: 'hidden' });

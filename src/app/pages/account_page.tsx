@@ -1,7 +1,7 @@
 import { ChevronRight, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useMe } from '../../auth';
-import { Avatar, Card } from '../../ui';
+import { Avatar, Card, IconButton } from '../../ui';
 import Page from '../../shared/page';
 import { initialsOf, ROLE_LABELS } from '../../shared/labels';
 import useNavItems from '../useNavItems';
@@ -17,7 +17,9 @@ export default function AccountPage() {
   const items = useNavItems().filter((item) => !item.primary);
   const actions = useAccountActions();
   return (
-    <Page title="Account" compact>
+    <Page title="Account" compact actions={
+      <CommandPalette component={({ open }) => <IconButton icon={Search} aria-label="Search pages and customers" size="lg" onClick={open} />} />
+    }>
       <div className="max-w-2xl space-y-5">
         <Card className="flex items-center gap-3">
           <Avatar initials={initialsOf(user.fullName)} alt="" size="xl" />
@@ -30,13 +32,8 @@ export default function AccountPage() {
         </Card>
         <section aria-label="Workspace" className="space-y-2">
           <h2 className="px-1 text-sm font-semibold text-muted">Workspace</h2>
-          <Card className="space-y-3">
+          <Card>
             <BranchSwitcher />
-            <CommandPalette component={({ open }) => (
-              <button type="button" aria-label="Search pages and customers" onClick={open} className="flex min-h-11 w-full items-center gap-3 rounded-control border border-border bg-canvas px-3 text-start text-sm text-muted">
-                <Search size={18} aria-hidden="true" />Search pages and customers
-              </button>
-            )} />
           </Card>
           <Card padding="none">
             <ul className="divide-y divide-border">

@@ -16,7 +16,7 @@ export default function MobileNav() {
   const accountActive = pathname === '/account' || navItems.some((item) => !item.primary && matchPath({ path: item.to, end: false }, pathname));
 
   return (
-    <nav aria-label="Mobile main" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
+    <nav aria-label="Mobile main" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
       {primaryItems.map((item) => (
         <NavLink key={item.to} to={item.to} end={item.to === '/'} className={({ isActive }) => `${TAB_CLASSES} ${tabTone(isActive)}`}>
           {({ isActive }) => (
