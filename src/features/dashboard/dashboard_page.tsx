@@ -23,7 +23,7 @@ export default function DashboardPage() {
   const query = useQuery(dashboardQuery(date, branch));
 
   return (
-    <Page title="Dashboard" description="Today's collections and overdue installments." actions={<><NewContractButton className="flex-1 lg:flex-none" /><PaymentLauncher className="flex-1 lg:hidden" variant="outline" /></>}>
+    <Page branchScoped title="Dashboard" description="Today's collections and overdue installments." actions={<><NewContractButton className="flex-1 lg:flex-none" /><PaymentLauncher className="flex-1 lg:hidden" variant="outline" /></>}>
       <div className="space-y-4 lg:space-y-5">
         <QueryView query={query} skeleton={
           <div className="space-y-4 lg:space-y-5" role="status" aria-label="Loading dashboard">

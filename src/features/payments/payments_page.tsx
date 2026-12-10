@@ -34,7 +34,7 @@ export default function PaymentsPage() {
   const query = useInfiniteQuery(paymentsOverviewQuery(date, branch));
 
   return (
-    <Page compact title="Payments" description="Record installments, review collections, and open receipts." actions={<PaymentLauncher />}>
+    <Page branchScoped compact title="Payments" description="Record installments, review collections, and open receipts." actions={<PaymentLauncher />}>
       <div className="space-y-4 lg:space-y-6">
         <div className="max-w-56">
           <Input

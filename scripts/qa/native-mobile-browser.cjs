@@ -45,7 +45,7 @@ const screens = [
   ['dashboard', '/', 'Dashboard'], ['customers', '/customers', 'Customers'],
   ['contracts', '/contracts', 'Contracts'], ['contract', '/contracts/' + id, customer.fullName],
   ['payments', '/payments', 'Payments'], ['inventory', '/inventory', 'Inventory'],
-  ['settings', '/settings', 'Settings'], ['sale', '/contracts/new', 'New contract'],
+  ['account', '/account', 'Account'], ['settings', '/settings', 'Settings'], ['sale', '/contracts/new', 'New contract'],
   ['customer', '/customers/' + customerId, customer.fullName], ['locks', '/lock-center', 'Lock Center'],
 ];
 async function checkWidth(page, label) {
@@ -120,6 +120,7 @@ async function run() {
         for (const [screen, path, heading] of screens) {
           await page.goto(root + path, { waitUntil: 'networkidle' });
           await page.getByRole('heading', { name: heading, exact: true }).first().waitFor({ state: 'visible' });
+          if (mobile && screen !== 'account') assert.equal(await page.getByRole('button', { name: /Account menu for/ }).isVisible(), false, 'no separate mobile account header');
           await snapshot(screen);
         }
         const themeColor = await page.locator('meta[name="theme-color"]').getAttribute('content');
@@ -191,9 +192,14 @@ async function run() {
           await page.getByRole('heading', { name: 'Installment schedule' }).waitFor({ state: 'visible' });
           await checkWidth(page, name + '/installments');
           await page.goto(root + '/', { waitUntil: 'networkidle' });
-          await page.getByRole('button', { name: 'More', exact: true }).click();
-          await page.getByRole('dialog').waitFor({ state: 'visible' });
-          await page.getByRole('link', { name: 'Inventory', exact: true }).last().click();
+          await page.getByRole('link', { name: 'Account', exact: true }).click();
+          await page.getByRole('heading', { name: 'Account', exact: true }).waitFor({ state: 'visible' });
+          await page.getByRole('button', { name: 'Search pages and customers', exact: true }).click();
+          await page.getByRole('combobox', { name: 'Search pages and customers' }).waitFor({ state: 'visible' });
+          await page.keyboard.press('Escape');
+          await page.getByRole('dialog').waitFor({ state: 'hidden' });
+          await snapshot('account');
+          await page.getByRole('link', { name: 'Inventory', exact: true }).click();
           await page.getByRole('heading', { name: 'Inventory', exact: true }).waitFor({ state: 'visible' });
           await checkWidth(page, name + '/navigation');
         }

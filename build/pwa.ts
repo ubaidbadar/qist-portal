@@ -8,7 +8,7 @@ export function portalPwa(): Plugin {
     name: 'qist-pwa',
     apply: 'build',
     async generateBundle(_options, bundle) {
-      const publicFiles = ['offline.html', 'favicon.svg', 'qist-logo-1024.png', 'manifest.webmanifest', 'pwa-maskable.svg', 'icons/qist-192.png', 'icons/qist-512.png', 'icons/qist-maskable-512.png'];
+      const publicFiles = ['offline.html', 'favicon.svg', 'qist-logo-1024.png', 'manifest.webmanifest', 'pwa-maskable.svg', 'icons/qist-v2-192.png', 'icons/qist-v2-512.png', 'icons/qist-v2-maskable-512.png', 'icons/qist-v2-apple-180.png'];
       const assets = Object.keys(bundle).filter((file) => file.startsWith('assets/') && !file.endsWith('.map'));
       const hash = createHash('sha256');
       for (const file of assets.sort()) {

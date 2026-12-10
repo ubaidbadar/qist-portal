@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import vm from 'node:vm';
+import { inflateSync } from 'node:zlib';
 
 const source = await readFile(new URL('../dist/sw.js', import.meta.url), 'utf8');
 function worker({ online = true } = {}) {
@@ -28,12 +29,62 @@ async function respond(worker, request) {
 test('manifest has standalone identity and real install icons', async () => {
   const manifest = JSON.parse(await readFile('dist/manifest.webmanifest', 'utf8'));
   assert.equal(manifest.display, 'standalone'); assert.equal(manifest.scope, '/'); assert.equal(manifest.id, '/');
+  assert.equal(manifest.theme_color, '#FFFFFF');
+  assert.match(await readFile('dist/index.html', 'utf8'), /name="theme-color" content="#FFFFFF"/);
+  assert.match(await readFile('dist/offline.html', 'utf8'), /name="theme-color" content="#FFFFFF"/);
   for (const size of [192, 512]) {
     const icon = manifest.icons.find((icon) => icon.sizes === `${size}x${size}` && icon.purpose === 'any');
     assert.ok(icon); const png = await readFile(`dist${icon.src}`);
     assert.equal(png.readUInt32BE(16), size); assert.equal(png.readUInt32BE(20), size);
   }
-  assert.ok(manifest.icons.some((icon) => icon.purpose === 'maskable'));
+  const maskable = manifest.icons.find((icon) => icon.purpose === 'maskable');
+  assert.ok(maskable);
+  const mask = await readFile(`dist${maskable.src}`);
+  assert.equal(mask.readUInt32BE(16), 512); assert.equal(mask.readUInt32BE(20), 512);
+  assert.ok(maskable.src.includes('v2'));
+  const apple = await readFile('dist/icons/qist-v2-apple-180.png');
+  assert.equal(apple.readUInt32BE(16), 180); assert.equal(apple.readUInt32BE(20), 180);
+  assert.match(await readFile('dist/index.html', 'utf8'), /qist-v2-apple-180\.png/);
+});
+test('launcher artwork is opaque, full bleed and keeps its keyhole within the maskable safe zone', async () => {
+  const manifest = JSON.parse(await readFile('dist/manifest.webmanifest', 'utf8'));
+  for (const path of [...manifest.icons.map((icon) => icon.src), '/icons/qist-v2-apple-180.png']) {
+    const png = await readFile(`dist${path}`);
+    const size = png.readUInt32BE(16);
+    assert.equal(png[24], 8); assert.equal(png[25], 3);
+    let palette, transparent = false;
+    const compressed = [];
+    for (let offset = 8; offset < png.length;) {
+      const length = png.readUInt32BE(offset);
+      const type = png.toString('ascii', offset + 4, offset + 8);
+      const payload = png.subarray(offset + 8, offset + 8 + length);
+      if (type === 'PLTE') palette = payload;
+      if (type === 'IDAT') compressed.push(payload);
+      if (type === 'tRNS') transparent = true;
+      offset += 12 + length;
+    }
+    assert.ok(palette); assert.equal(transparent, false);
+    const pixels = inflateSync(Buffer.concat(compressed));
+    assert.equal(pixels.length, size * (size + 1));
+    const pixel = (x, y) => {
+      const index = pixels[y * (size + 1) + x + 1] * 3;
+      return [...palette.subarray(index, index + 3)];
+    };
+    const isWhite = (rgb) => rgb.every((value) => value >= 245);
+    for (const [x, y] of [[0, 0], [0, size - 1], [size - 1, 0], [size - 1, size - 1]]) {
+      const rgb = pixel(x, y);
+      assert.ok(rgb[2] > rgb[0] && !isWhite(rgb), 'gradient must reach every corner');
+    }
+    let white = 0;
+    for (let y = 0; y < size; y++) {
+      assert.equal(pixels[y * (size + 1)], 0);
+      for (let x = 0; x < size; x++) if (isWhite(pixel(x, y))) {
+        white++;
+        assert.ok(Math.hypot(x + 0.5 - size / 2, y + 0.5 - size / 2) < size * 0.4);
+      }
+    }
+    assert.ok(white / (size * size) > 0.08, 'keyhole must be large enough to read');
+  }
 });
 test('precache contains only existing public files and hashed build assets', async () => {
   const w = worker(); let pending; w.handlers.install({ waitUntil: (value) => { pending = value; } }); await pending;
@@ -58,6 +109,14 @@ test('offline deep links show a branded fallback without caching page responses'
   assert.equal(await response.text(), 'offline page'); assert.equal(w.writes.length, 0);
   const online = worker(); const live = await respond(online, request('https://portal.test/payments', { mode: 'navigate' }));
   assert.equal(await live.text(), 'network'); assert.equal(online.writes.length, 0);
+});
+test('manifest updates are network-first even with an existing service worker', async () => {
+  const req = request('https://portal.test/manifest.webmanifest');
+  const online = worker();
+  assert.equal(await (await respond(online, req)).text(), 'network');
+  assert.equal(online.requests.length, 1);
+  const offline = worker({ online: false });
+  assert.equal(await (await respond(offline, req)).text(), 'static asset');
 });
 test('only known static assets are served from cache', async () => {
   const w = worker({ online: false });

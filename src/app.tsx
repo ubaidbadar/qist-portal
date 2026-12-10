@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { GuestOnly, RequireAuth, RequirePermission } from './auth';
 import AppLayout from './app/layout/app_layout';
+import AccountPage from './app/pages/account_page';
 import { NAV_ITEMS } from './app/nav_items';
 import AuthLayout from './features/auth/auth_layout';
 
@@ -82,6 +83,7 @@ export default function App() {
             />
           ))}
           <Route path="/" element={<DashboardPage />} />
+          <Route path="/account" element={<AccountPage />} />
           <Route path="/customers" element={<CustomersPage />} />
           <Route path="/customers/:customerId" element={<CustomerPage />} />
           <Route path="/inventory" element={<InventoryPage />} />

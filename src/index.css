@@ -166,6 +166,11 @@
 @custom-variant error (&:is([aria-invalid="true"], :user-invalid));
 
 @layer base {
+  /* When the browser draws system gestures over the viewport, exposed canvas uses
+     the same surface as the bottom navigation (white/light, charcoal/dark). */
+  html {
+    background-color: var(--color-surface);
+  }
   body {
     /* Original Qist soft page highlights. */
     background:
