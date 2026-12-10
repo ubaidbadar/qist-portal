@@ -1,11 +1,12 @@
 import { useSearchParams } from 'react-router-dom';
-import { PackageOpen, Search, SearchX } from 'lucide-react';
+import { PackageOpen, Search, SearchX, Smartphone } from 'lucide-react';
 import { DEVICE_STOCK_STATUSES, type Device } from '@shop/shared';
 import { Badge, EmptyState, Input, Select } from '../../ui';
 import { ALL_BRANCHES, useActiveBranch, useCan } from '../../auth';
 import useDebouncedValue from '../../hooks/useDebouncedValue';
 import usePagedList from '../../hooks/usePagedList';
 import DataTable, { type Column } from '../../shared/data_table';
+import MobileRecord from '../../shared/mobile_record';
 import ListSkeleton from '../../shared/list_skeleton';
 import MoneyText from '../../shared/money_text';
 import Page from '../../shared/page';
@@ -81,6 +82,22 @@ export default function InventoryPage() {
             <DataTable
               rows={rows}
               columns={deviceColumns({ showBranch: allBranches, showCost: can('stock.costs') })}
+              mobileRow={(device) => (
+                <div className="space-y-3">
+                  <MobileRecord icon={Smartphone} title={`${device.brand} ${device.model}`}
+                    subtitle={[device.storage, device.color, allBranches ? device.branch?.name : null].filter(Boolean).join(' · ')}
+                    detail={device.imeis[0]} aside={<StatusBadge status={device.stockStatus} />} />
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant={device.ptaApproved ? 'success' : 'warning'}>{device.ptaApproved ? 'PTA approved' : 'PTA not approved'}</Badge>
+                      {can('stock.costs') && device.costPrice != null && <MoneyText amount={device.costPrice} />}
+                      {device.enrollment && <CustomerAppStatus enrollment={device.enrollment} compact />}
+                    </div>
+                    <DeviceActions device={device} />
+                  </div>
+                  {device.imeis.length > 1 && <p className="break-all text-xs text-muted">IMEI 2: {device.imeis[1]}</p>}
+                </div>
+              )}
               rowKey={(device) => device._id}
               hasMore={list.hasNextPage}
               loadingMore={list.isFetchingNextPage}

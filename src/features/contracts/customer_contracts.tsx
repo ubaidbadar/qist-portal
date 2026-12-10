@@ -3,7 +3,7 @@ import type { Contract } from '@shop/shared';
 import { EmptyState } from '../../ui';
 import DataTable from '../../shared/data_table';
 import SectionHeader from '../../shared/section_header';
-import { contractColumns } from './contract_columns';
+import { contractColumns, MobileContractRow } from './contract_columns';
 import NewContractButton from './new_contract_button';
 
 /** A customer's contracts at every branch, on their profile page. */
@@ -18,6 +18,7 @@ export default function CustomerContracts({ customerId, contracts, hasMore, load
           <DataTable
             rows={contracts}
             columns={contractColumns({ showBranch: true, showCustomer: false })}
+            mobileRow={(contract) => <MobileContractRow contract={contract} showCustomer={false} showBranch />}
             rowKey={(contract) => contract._id}
             rowHref={(contract) => `/contracts/${contract._id}`}
             hasMore={hasMore}

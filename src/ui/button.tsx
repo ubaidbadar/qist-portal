@@ -17,8 +17,8 @@ const variants = {
 };
 
 const sizes = {
-  sm: 'h-7 px-3 text-xs',
-  md: 'min-h-11 px-4 py-2 text-sm',
+  sm: 'min-h-11 px-3 text-sm lg:min-h-7 lg:text-xs',
+  md: 'min-h-12 px-4 py-2 text-sm lg:min-h-11',
   lg: 'h-12 px-6 text-base',
 };
 

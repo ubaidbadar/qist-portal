@@ -27,10 +27,10 @@ export default function Drawer({ state, close, title, children, footer, width = 
       close={close}
       from="right"
       aria-modal="true"
-      className={`flex h-dvh w-full ${widthClasses[width]} flex-col bg-surface shadow-lg`}
+      className={`flex h-dvh w-full ${widthClasses[width]} flex-col bg-surface pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] shadow-lg`}
     >
       <DialogHeader title={title} closeLabel="Close drawer" close={close} />
-      <div className="p-6 overflow-y-auto flex-1 flex flex-col bg-canvas/30">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">
         {typeof children === 'function' ? children(close) : children}
       </div>
       {footer && <DialogFooter>{renderFooter(footer, close)}</DialogFooter>}

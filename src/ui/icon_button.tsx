@@ -14,8 +14,8 @@ const variants = {
 };
 
 const sizes = {
-  sm: 'p-1.5',
-  md: 'min-h-10 min-w-10 p-2',
+  sm: 'min-h-11 min-w-11 p-1.5 lg:min-h-0 lg:min-w-0',
+  md: 'min-h-11 min-w-11 p-2 lg:min-h-10 lg:min-w-10',
   lg: 'p-3',
 };
 

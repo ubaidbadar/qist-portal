@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { DEFAULT_DOCUMENT_POLICY, type DocumentItem } from '@shop/shared';
@@ -51,20 +51,23 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-test('settings uses grouped navigation and a mobile section picker, preserving existing sections', async () => {
+test('settings uses grouped desktop navigation and mobile drill-down, preserving existing sections', async () => {
   mount(<SettingsPage />);
   expect(await screen.findByRole('heading', { name: 'Business details' })).toBeTruthy();
   expect(screen.getByRole('navigation', { name: 'Settings' })).toBeTruthy();
-  const select = screen.getByLabelText('Settings section');
-  fireEvent.change(select, { target: { value: 'documents' } });
+  const mobile = within(screen.getByRole('navigation', { name: 'Mobile settings sections' }));
+  fireEvent.click(mobile.getByRole('button', { name: 'Documents' }));
   expect(
     await screen.findByText(
       'Private document storage and file checks are not ready. Uploads cannot be enabled yet.',
     ),
   ).toBeTruthy();
   expect((screen.getByLabelText('Enable document uploads') as HTMLInputElement).disabled).toBe(true);
-  expect(screen.getByRole('button', { name: 'Organization' })).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Staff' })).toBeTruthy();
+  const desktop = within(screen.getByRole('navigation', { name: 'Settings' }));
+  expect(desktop.getByRole('button', { name: 'Organization' })).toBeTruthy();
+  expect(desktop.getByRole('button', { name: 'Staff' })).toBeTruthy();
+  fireEvent.click(mobile.getByRole('button', { name: 'All settings' }));
+  expect(mobile.getByRole('button', { name: 'Organization' })).toBeTruthy();
 });
 
 test('business name and staged logo are submitted together once, only on Save changes', async () => {

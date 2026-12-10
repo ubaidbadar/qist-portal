@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, ChevronRight } from 'lucide-react';
 import type { OverdueAccount } from '@shop/shared';
 import { Button, Card } from '../../ui';
 import MoneyText from '../../shared/money_text';
@@ -27,12 +27,13 @@ export default function AttentionPanel({ accounts }: { accounts: OverdueAccount[
                 <MoneyText amount={account.overdueAmount} className="text-sm font-semibold text-ink" />
                 {account.openCommand ? <StatusBadge status={account.openCommand.status} /> : <StatusBadge status={account.lockState} />}
               </div>
-              <Button as={Link} to={`/contracts/${account.contractId}`} size="sm" variant="outline">Review</Button>
+              <Link to={`/contracts/${account.contractId}`} aria-label={`Review ${account.customerName}`} className="grid size-11 shrink-0 place-items-center text-muted lg:hidden"><ChevronRight size={18} aria-hidden="true" /></Link>
+              <Button as={Link} to={`/contracts/${account.contractId}`} size="sm" variant="outline" className="hidden lg:inline-flex">Review</Button>
             </li>
           ))}
         </ul>
       ) : (
-        <div className="flex min-h-52 flex-col items-center justify-center px-6 py-8 text-center">
+        <div className="flex min-h-32 flex-col lg:min-h-52 items-center justify-center px-6 py-8 text-center">
           <span className="mb-3 grid size-11 place-items-center rounded-pill bg-success-100 text-success-800">
             <CheckCircle2 size={21} aria-hidden="true" />
           </span>

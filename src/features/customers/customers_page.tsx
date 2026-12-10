@@ -1,10 +1,11 @@
 import { Link, useSearchParams } from 'react-router-dom';
-import { Search, SearchX, Users } from 'lucide-react';
+import { Search, SearchX, Users, UserRound } from 'lucide-react';
 import { formatCnic, formatMobile, type Customer } from '@shop/shared';
 import { EmptyState, Input } from '../../ui';
 import useDebouncedValue from '../../hooks/useDebouncedValue';
 import usePagedList from '../../hooks/usePagedList';
 import DataTable, { type Column } from '../../shared/data_table';
+import MobileRecord from '../../shared/mobile_record';
 import ListSkeleton from '../../shared/list_skeleton';
 import Page from '../../shared/page';
 import QueryView from '../../shared/query_view';
@@ -49,6 +50,9 @@ export default function CustomersPage() {
             <DataTable
               rows={rows}
               columns={COLUMNS}
+              mobileRow={(customer) => <MobileRecord icon={UserRound}
+                title={<Link to={`/customers/${customer._id}`}>{customer.fullName}</Link>}
+                subtitle={formatMobile(customer.phone)} detail={customer.homeBranch?.name} />}
               rowKey={(customer) => customer._id}
               rowHref={(customer) => `/customers/${customer._id}`}
               hasMore={list.hasNextPage}
