@@ -38,14 +38,19 @@ async function assertLoginFits(page, label) {
     const heading = main.querySelector('h1');
     return {
       viewport: root.clientHeight, scrollHeight: root.scrollHeight, width: root.clientWidth, scrollWidth: root.scrollWidth,
+      mainHeight: main.clientHeight, mainScrollHeight: main.scrollHeight,
       logoTop: logo.getBoundingClientRect().top, headingTop: heading.getBoundingClientRect().top,
       footerBottom: footer.getBoundingClientRect().bottom,
     };
   });
   assert.ok(result.scrollHeight <= result.viewport + 1, label + ' unnecessary scroll: ' + JSON.stringify(result));
   assert.ok(result.scrollWidth <= result.width + 1, label + ' horizontal overflow');
-  assert.ok(result.logoTop >= 0 && result.headingTop < 120 && result.footerBottom <= result.viewport + 1,
+  assert.ok(result.mainScrollHeight <= result.mainHeight + 1, label + ' unnecessary inner scrolling: ' + JSON.stringify(result));
+  assert.ok(result.logoTop >= 0 && result.headingTop < result.viewport * 0.35 && result.footerBottom <= result.viewport + 1,
     label + ' clipped logo or excessive spacing: ' + JSON.stringify(result));
+  await page.evaluate(() => { window.scrollTo(0, 1000); document.querySelector('main').scrollTop = 1000; });
+  assert.deepEqual(await page.evaluate(() => [window.scrollY, document.querySelector('main').scrollTop]), [0, 0], label + ' actual scroll movement');
+  console.log('GEOMETRY:', label, JSON.stringify(result));
 }
 
 async function run() {
@@ -120,16 +125,23 @@ async function run() {
           await page.evaluate(() => window.scrollTo(0, 0));
           await assertLoginFits(page, 'compact phone 360x640');
           await page.screenshot({ path: dir + '/compact-phone.png' });
+          for (const [w, h] of [[360, 740], [393, 800], [412, 860], [360, 780]]) {
+            await page.setViewportSize({ width: w, height: h });
+            await page.evaluate(() => document.fonts.ready);
+            await assertLoginFits(page, w + 'x' + h);
+          }
           // Simulated reduced keyboard viewport: overflow is allowed when content no longer fits.
           await page.setViewportSize({ width: 360, height: 340 });
           const submit = page.getByRole('button', { name: 'Sign in', exact: true });
           await submit.scrollIntoViewIfNeeded();
+          assert.ok(await page.locator('main').evaluate(el => el.scrollHeight > el.clientHeight), 'keyboard height must permit scrolling');
           assert.ok(await submit.evaluate(el => {
             const box = el.getBoundingClientRect();
             return box.top >= 0 && box.bottom <= window.innerHeight + 1;
           }));
           await page.setViewportSize({ width: 360, height: 640 });
-          await page.evaluate(() => window.scrollTo(0, 0));
+          await page.evaluate(() => { window.scrollTo(0, 0); document.querySelector('main').scrollTop = 0; });
+          await assertLoginFits(page, 'restored viewport');
         }
         assert.deepEqual(errors, []);
         console.log('PASS:', name, 'stable layout, one frame, preserved form field');

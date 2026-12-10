@@ -171,6 +171,11 @@
   html {
     background-color: var(--color-surface);
   }
+  /* Prevent pull/overscroll on the auth document; its main region can still scroll
+     when a short viewport, keyboard or validation errors require it. */
+  html:has(.auth-shell) {
+    overscroll-behavior-y: none;
+  }
   body {
     /* Original Qist soft page highlights. */
     background:
