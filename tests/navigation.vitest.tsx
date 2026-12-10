@@ -97,15 +97,16 @@ describe('portal navigation request budget', () => {
     expect(screen.getByLabelText('Email address')).toBeTruthy();
   });
 
-  it('opens the Google sign-in dialog immediately even when the config request is slow', async () => {
+  it('shows one Google sign-in slot and no duplicate modal trigger while config loads', async () => {
     signOut();
     queryClient.removeQueries({ queryKey: ['auth', 'google-config'] });
     mount('/login');
 
     expect(screen.getByRole('status', { name: 'Loading Google sign-in' }).textContent).toBe('Continue with Google');
-    fireEvent.click(screen.getByRole('button', { name: 'Continue with Google' }));
-    expect(screen.getByRole('heading', { name: 'Continue with Google' })).toBeTruthy();
-    expect(screen.getByText(/Choose your Google account to sign in/)).toBeTruthy();
+    expect(document.querySelectorAll('[data-google-signin-slot]')).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Continue with Google' })).toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByText('New to Qist? Use Google above to set up your shop.')).toBeTruthy();
 
     await waitFor(() => expect(requests).toEqual(['/auth/google/config']));
     await release();
@@ -151,10 +152,10 @@ describe('portal navigation request budget', () => {
     resized?.();
     expect(renderButton).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Continue with Google' }));
-    await waitFor(() => expect(renderButton).toHaveBeenCalledTimes(2));
+    fireEvent.change(screen.getByLabelText('Email address'), { target: { value: 'fixture@example.invalid' } });
     resized?.();
-    expect(renderButton).toHaveBeenCalledTimes(2);
+    expect(renderButton).toHaveBeenCalledTimes(1);
+    expect(document.querySelectorAll('[data-google-signin-slot]')).toHaveLength(1);
   });
 
   it('isolates delayed SDK writes after genuine resize and after unmount', async () => {

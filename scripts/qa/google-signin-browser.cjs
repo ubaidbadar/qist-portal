@@ -29,6 +29,25 @@ async function bounds(page) {
     page.locator('[data-google-signin-slot]').boundingBox(),
   ]);
 }
+async function assertLoginFits(page, label) {
+  const result = await page.evaluate(() => {
+    const root = document.documentElement;
+    const main = document.querySelector('main');
+    const logo = main.querySelector('svg');
+    const footer = main.querySelector('footer');
+    const heading = main.querySelector('h1');
+    return {
+      viewport: root.clientHeight, scrollHeight: root.scrollHeight, width: root.clientWidth, scrollWidth: root.scrollWidth,
+      logoTop: logo.getBoundingClientRect().top, headingTop: heading.getBoundingClientRect().top,
+      footerBottom: footer.getBoundingClientRect().bottom,
+    };
+  });
+  assert.ok(result.scrollHeight <= result.viewport + 1, label + ' unnecessary scroll: ' + JSON.stringify(result));
+  assert.ok(result.scrollWidth <= result.width + 1, label + ' horizontal overflow');
+  assert.ok(result.logoTop >= 0 && result.headingTop < 120 && result.footerBottom <= result.viewport + 1,
+    label + ' clipped logo or excessive spacing: ' + JSON.stringify(result));
+}
+
 async function run() {
   const browser = await chromium.launch({ headless: true });
   try {
@@ -58,6 +77,7 @@ async function run() {
         await page.goto('http://127.0.0.1:4173/login', { waitUntil: 'domcontentloaded' });
         await page.getByRole('status', { name: 'Loading Google sign-in' }).waitFor();
         await page.evaluate(() => document.fonts.ready);
+        if (mobile) await assertLoginFits(page, name + ' loading');
         const before = await bounds(page);
         await page.getByLabel('Email address').fill('fixture@example.invalid');
         await page.screenshot({ path: dir + '/' + name + '-loading.png' });
@@ -70,8 +90,12 @@ async function run() {
           assert.ok(Math.abs(before[i].height - after[i].height) <= 1, name + ' height shift');
         }
         assert.equal(await page.getByLabel('Email address').inputValue(), 'fixture@example.invalid');
+        assert.equal(await slot.count(), 1);
         assert.equal(await slot.locator('iframe').count(), 1);
+        assert.equal(await page.getByRole('button', { name: 'Continue with Google', exact: true }).count(), 0, 'no duplicate first-party Google trigger');
+        assert.equal(await page.getByRole('dialog').count(), 0);
         assert.equal(await page.evaluate(() => window.__gisInitializations), 1);
+        if (mobile) await assertLoginFits(page, name + ' loaded');
         await page.screenshot({ path: dir + '/' + name + '-loaded.png' });
 
         if (mobile) {
@@ -91,6 +115,21 @@ async function run() {
           assert.equal(await slot.locator('iframe').count(), 1);
           assert.equal(await page.getByLabel('Email address').inputValue(), 'fixture@example.invalid');
           await page.screenshot({ path: dir + '/' + name + '-after-resize-race.png' });
+          await page.getByLabel('Email address').blur();
+          await page.setViewportSize({ width: 360, height: 640 });
+          await page.evaluate(() => window.scrollTo(0, 0));
+          await assertLoginFits(page, 'compact phone 360x640');
+          await page.screenshot({ path: dir + '/compact-phone.png' });
+          // Simulated reduced keyboard viewport: overflow is allowed when content no longer fits.
+          await page.setViewportSize({ width: 360, height: 340 });
+          const submit = page.getByRole('button', { name: 'Sign in', exact: true });
+          await submit.scrollIntoViewIfNeeded();
+          assert.ok(await submit.evaluate(el => {
+            const box = el.getBoundingClientRect();
+            return box.top >= 0 && box.bottom <= window.innerHeight + 1;
+          }));
+          await page.setViewportSize({ width: 360, height: 640 });
+          await page.evaluate(() => window.scrollTo(0, 0));
         }
         assert.deepEqual(errors, []);
         console.log('PASS:', name, 'stable layout, one frame, preserved form field');
