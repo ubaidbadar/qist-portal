@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import vm from 'node:vm';
+import { inflateSync } from 'node:zlib';
 
 const source = await readFile(new URL('../dist/sw.js', import.meta.url), 'utf8');
 function worker({ online = true } = {}) {
@@ -41,6 +42,46 @@ test('manifest has standalone identity and real install icons', async () => {
   const apple = await readFile('dist/icons/qist-v2-apple-180.png');
   assert.equal(apple.readUInt32BE(16), 180); assert.equal(apple.readUInt32BE(20), 180);
   assert.match(await readFile('dist/index.html', 'utf8'), /qist-v2-apple-180\.png/);
+});
+test('launcher artwork is opaque, full bleed and keeps its keyhole within the maskable safe zone', async () => {
+  const manifest = JSON.parse(await readFile('dist/manifest.webmanifest', 'utf8'));
+  for (const path of [...manifest.icons.map((icon) => icon.src), '/icons/qist-v2-apple-180.png']) {
+    const png = await readFile(`dist${path}`);
+    const size = png.readUInt32BE(16);
+    assert.equal(png[24], 8); assert.equal(png[25], 3);
+    let palette, transparent = false;
+    const compressed = [];
+    for (let offset = 8; offset < png.length;) {
+      const length = png.readUInt32BE(offset);
+      const type = png.toString('ascii', offset + 4, offset + 8);
+      const payload = png.subarray(offset + 8, offset + 8 + length);
+      if (type === 'PLTE') palette = payload;
+      if (type === 'IDAT') compressed.push(payload);
+      if (type === 'tRNS') transparent = true;
+      offset += 12 + length;
+    }
+    assert.ok(palette); assert.equal(transparent, false);
+    const pixels = inflateSync(Buffer.concat(compressed));
+    assert.equal(pixels.length, size * (size + 1));
+    const pixel = (x, y) => {
+      const index = pixels[y * (size + 1) + x + 1] * 3;
+      return [...palette.subarray(index, index + 3)];
+    };
+    const isWhite = (rgb) => rgb.every((value) => value >= 245);
+    for (const [x, y] of [[0, 0], [0, size - 1], [size - 1, 0], [size - 1, size - 1]]) {
+      const rgb = pixel(x, y);
+      assert.ok(rgb[2] > rgb[0] && !isWhite(rgb), 'gradient must reach every corner');
+    }
+    let white = 0;
+    for (let y = 0; y < size; y++) {
+      assert.equal(pixels[y * (size + 1)], 0);
+      for (let x = 0; x < size; x++) if (isWhite(pixel(x, y))) {
+        white++;
+        assert.ok(Math.hypot(x + 0.5 - size / 2, y + 0.5 - size / 2) < size * 0.4);
+      }
+    }
+    assert.ok(white / (size * size) > 0.08, 'keyhole must be large enough to read');
+  }
 });
 test('precache contains only existing public files and hashed build assets', async () => {
   const w = worker(); let pending; w.handlers.install({ waitUntil: (value) => { pending = value; } }); await pending;
