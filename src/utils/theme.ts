@@ -8,7 +8,11 @@ function loadTheme(): Theme {
   return localStorage.getItem(STORAGE_KEY) === 'dark' ? 'dark' : 'light';
 }
 
-const applyTheme = (theme: Theme) => document.documentElement.classList.toggle('dark', theme === 'dark');
+const applyTheme = (theme: Theme) => {
+  document.documentElement.classList.toggle('dark', theme === 'dark');
+  const color = getComputedStyle(document.documentElement).getPropertyValue('--color-surface').trim();
+  if (color) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
+};
 
 export const themeStore = createStore(loadTheme());
 

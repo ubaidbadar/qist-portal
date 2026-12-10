@@ -7,7 +7,7 @@ const baseClasses =
 
 const variants = {
   primary: 'bg-primary text-on-primary hover:bg-primary/85',
-  secondary: 'bg-accent text-on-accent hover:bg-accent/90',
+  secondary: 'bg-border text-ink hover:bg-canvas',
   outline: 'bg-transparent border border-control-border text-ink hover:bg-canvas',
   ghost: 'bg-transparent text-body hover:bg-border',
   link: 'bg-transparent text-accent underline-offset-4 hover:underline',
@@ -18,7 +18,7 @@ const variants = {
 
 const sizes = {
   sm: 'min-h-11 px-3 text-sm lg:min-h-7 lg:text-xs',
-  md: 'min-h-12 px-4 py-2 text-sm lg:min-h-11',
+  md: 'min-h-11 px-3.5 py-2 text-sm lg:px-4',
   lg: 'h-12 px-6 text-base',
 };
 

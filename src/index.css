@@ -96,11 +96,11 @@
 /* A neutral charcoal night palette: legible, restrained, never a navy wash. */
 :root.dark {
   color-scheme: dark;
-  --color-canvas: #121820;
-  --color-surface: #1D2631;
+  --color-canvas: #181D25;
+  --color-surface: #242B36;
   --color-ink: #F6F8FC;
   --color-body: #D5DCE7;
-  --color-muted: #B0BBCB;
+  --color-muted: #A8B4C5;
   --color-subtle: #99A7BA;
   --color-control-border: rgb(255 255 255 / 0.18);
   --color-border: rgb(255 255 255 / 0.08);
@@ -111,10 +111,10 @@
   --color-accent: #A3BCFF;
   --color-accent-alt: #8DA7FF;
   --color-on-accent: #101827;
-  --color-primary: #2F3FE0;
-  --color-on-primary: #FFFFFF;
-  --color-hero-start: #1D2631;
-  --color-hero-mid: #121820;
+  --color-primary: #9FB5FF;
+  --color-on-primary: #101827;
+  --color-hero-start: #242B36;
+  --color-hero-mid: #181D25;
   --shadow-card: 0 0 0 1px var(--color-border);
   --shadow-lg: 0 18px 48px -12px rgb(0 0 0 / 0.5);
   --color-danger-50: #34242C;
@@ -143,11 +143,11 @@
 
 /* Keep the same subdued dark borders within the portal's light-mode token overrides. */
 :root.dark:has(.portal-shell) {
-  --color-canvas: #121820;
-  --color-surface: #1D2631;
+  --color-canvas: #181D25;
+  --color-surface: #242B36;
   --color-ink: #F6F8FC;
   --color-body: #D5DCE7;
-  --color-muted: #B0BBCB;
+  --color-muted: #A8B4C5;
   --color-subtle: #99A7BA;
   --color-control-border: rgb(255 255 255 / 0.18);
   --color-border: rgb(255 255 255 / 0.08);
