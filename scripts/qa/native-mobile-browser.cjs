@@ -191,9 +191,14 @@ async function run() {
           await page.getByRole('heading', { name: 'Installment schedule' }).waitFor({ state: 'visible' });
           await checkWidth(page, name + '/installments');
           await page.goto(root + '/', { waitUntil: 'networkidle' });
-          await page.getByRole('button', { name: 'More', exact: true }).click();
-          await page.getByRole('dialog').waitFor({ state: 'visible' });
-          await page.getByRole('link', { name: 'Inventory', exact: true }).last().click();
+          await page.getByRole('link', { name: 'Account', exact: true }).click();
+          await page.getByRole('heading', { name: 'Account', exact: true }).waitFor({ state: 'visible' });
+          await page.getByRole('button', { name: 'Search pages and customers', exact: true }).click();
+          await page.getByRole('combobox', { name: 'Search pages and customers' }).waitFor({ state: 'visible' });
+          await page.keyboard.press('Escape');
+          await page.getByRole('dialog').waitFor({ state: 'hidden' });
+          await snapshot('account');
+          await page.getByRole('link', { name: 'Inventory', exact: true }).click();
           await page.getByRole('heading', { name: 'Inventory', exact: true }).waitFor({ state: 'visible' });
           await checkWidth(page, name + '/navigation');
         }
