@@ -7,9 +7,14 @@ on:
 permissions:
   contents: read
 jobs:
-  chromium:
+  browser:
+    name: QA (${{ matrix.engine }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit, firefox]
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -22,20 +27,20 @@ jobs:
           VITE_API_URL: /api/v1
       - name: Install isolated browser test dependencies
         run: |
-          npm install --prefix "$RUNNER_TEMP/qist-browser" --no-save playwright@1.51.1
-          "$RUNNER_TEMP/qist-browser/node_modules/.bin/playwright" install --with-deps chromium
-      - name: Test responsive layouts in Chromium
+          npm install --prefix "$RUNNER_TEMP/qist-browser" --no-save playwright@1.65.2 axe-core@4.14.1
+          "$RUNNER_TEMP/qist-browser/node_modules/.bin/playwright" install --with-deps ${{ matrix.engine }}
+      - name: Run functional, layout and accessibility checks
         run: |
           bun run preview --host 127.0.0.1 --port 4173 > "$RUNNER_TEMP/qist-preview.log" 2>&1 &
           for attempt in $(seq 1 30); do
             if curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then break; fi
             sleep 1
           done
-          NODE_PATH="$RUNNER_TEMP/qist-browser/node_modules" node scripts/qa/native-mobile-browser.cjs
+          NODE_PATH="$RUNNER_TEMP/qist-browser/node_modules" QA_ENGINE="${{ matrix.engine }}" node scripts/qa/native-mobile-browser.cjs
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: qist-native-browser-screenshots
+          name: qist-native-qa-${{ matrix.engine }}
           path: artifacts/native-browser/
           if-no-files-found: warn

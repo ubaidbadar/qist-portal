@@ -1,8 +1,13 @@
 /* Real browser layout and navigation regression with entirely synthetic API fixtures. */
-const { chromium } = require('playwright');
+const playwright = require('playwright');
+const axePath = require.resolve('axe-core/axe.min.js');
+const engine = process.env.QA_ENGINE || 'chromium';
+const engineBrowser = playwright[engine];
+assertEngine(engineBrowser);
+function assertEngine(value) { if (!value?.launch) throw new Error('Unknown browser engine: ' + engine); }
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const dir = 'artifacts/native-browser';
+const dir = 'artifacts/native-browser/' + engine;
 fs.mkdirSync(dir, { recursive: true });
 const root = 'http://127.0.0.1:4173';
 const id = '000000000000000000000001';
@@ -48,33 +53,74 @@ async function checkWidth(page, label) {
   assert.ok(width.page <= width.viewport + 1, label + ' horizontal overflow: ' + JSON.stringify(width));
 }
 async function run() {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await engineBrowser.launch({ headless: true });
   try {
-    for (const [name, width, height, mobile, colorScheme] of [
+    const profiles = engine === 'chromium' ? [
       ['android-small', 360, 800, true, 'light'], ['android-modern', 412, 915, true, 'light'],
       ['tablet', 768, 1024, true, 'light'], ['desktop', 1440, 900, false, 'light'],
       ['android-dark', 412, 915, true, 'dark'],
-    ]) {
+    ] : engine === 'webkit' ? [
+      ['iphone-light', 390, 844, true, 'light'], ['iphone-dark', 390, 844, true, 'dark'],
+      ['desktop-safari', 1440, 900, false, 'light'],
+    ] : [['firefox-desktop', 1366, 768, false, 'light'], ['firefox-dark', 1366, 768, false, 'dark']];
+    const failures = [];
+    for (const [name, width, height, mobile, colorScheme] of profiles) {
       const ctx = await browser.newContext({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile, colorScheme, serviceWorkers: 'block', reducedMotion: 'reduce' });
       const page = await ctx.newPage();
       const errors = [];
+      const audit = [];
+      const requests = [];
+      let methods = org.paymentMethods;
+      let role = 'owner';
+      let authenticated = true;
+      let failCustomers = false;
+      await ctx.tracing.start({ screenshots: true, snapshots: true, sources: true });
       page.on('pageerror', error => errors.push(error.message));
+      const snapshot = async (label) => {
+        await checkWidth(page, name + '/' + label);
+        await page.screenshot({ path: dir + '/' + name + '-' + label + '.png' });
+        await page.addScriptTag({ path: axePath });
+        const result = await page.evaluate(async () => {
+          const result = await window.axe.run({ runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa'] } });
+          return result.violations.map(({ id, impact, description, nodes }) => ({ id, impact, description, targets: nodes.map(n => n.target) }));
+        });
+        audit.push({ screen: label, violations: result });
+      };
       await page.route('**/api/v1/**', async route => {
-        const pathname = new URL(route.request().url()).pathname.slice('/api/v1'.length);
-        if (!Object.hasOwn(responses, pathname)) return route.fulfill({ status: 404, json: { error: { message: 'Unmocked API: ' + pathname } } });
-        return route.fulfill({ json: { data: responses[pathname] } });
+        const url = new URL(route.request().url());
+        const pathname = url.pathname.slice('/api/v1'.length);
+        const method = route.request().method();
+        requests.push({ method, path: pathname, search: url.search });
+        const send = (data) => route.fulfill({ json: { data } });
+        const deny = (status, message) => route.fulfill({ status, json: { error: { message } } });
+        if (pathname === '/auth/refresh') return authenticated ? send({ ...session, user: { ...user, role } }) : deny(401, 'Please sign in');
+        if (pathname === '/auth/login' && method === 'POST') {
+          const body = route.request().postDataJSON();
+          if (body.password !== 'SyntheticTestPassword123!') return deny(401, 'Invalid credentials');
+          authenticated = true;
+          return send({ ...session, user: { ...user, role } });
+        }
+        if (pathname === '/me') return send({ ...me, user: { ...user, role }, org: { ...org, paymentMethods: methods } });
+        if (pathname === '/org') return send({ ...org, paymentMethods: methods });
+        if (pathname === '/org/payment-methods' && method === 'PATCH') {
+          methods = route.request().postDataJSON().paymentMethods;
+          return send({ ...org, updatedAt: new Date().toISOString(), paymentMethods: methods });
+        }
+        if (pathname === '/customers' && failCustomers) return deny(503, 'Synthetic temporary failure');
+        if (method !== 'GET') return deny(405, 'Unapproved fixture write');
+        if (!Object.hasOwn(responses, pathname)) return deny(404, 'Unmocked API: ' + pathname);
+        return send(responses[pathname]);
       });
       await page.route('https://accounts.google.com/**', route => route.abort());
       await page.addInitScript(({ session, colorScheme }) => {
-        localStorage.setItem('qist_session', JSON.stringify(session));
+        if (!localStorage.getItem('qa_no_seed')) localStorage.setItem('qist_session', JSON.stringify(session));
         localStorage.setItem('shop_theme', colorScheme);
       }, { session, colorScheme });
       try {
         for (const [screen, path, heading] of screens) {
           await page.goto(root + path, { waitUntil: 'networkidle' });
           await page.getByRole('heading', { name: heading, exact: true }).first().waitFor({ state: 'visible' });
-          await checkWidth(page, name + '/' + screen);
-          await page.screenshot({ path: dir + '/' + name + '-' + screen + '.png', fullPage: false });
+          await snapshot(screen);
         }
         const themeColor = await page.locator('meta[name="theme-color"]').getAttribute('content');
         assert.equal(themeColor.toUpperCase(), colorScheme === 'dark' ? '#242B36' : '#FFFFFF', name + ' theme chrome');
@@ -83,7 +129,7 @@ async function run() {
           ['payments', 'Payment methods', 'Save payment methods'],
           ['plans', 'Installment plans', 'No plans yet'],
           ['branches', 'Branches', 'Main branch'],
-          ['team', 'Staff', 'Add staff'],
+          ['team', 'Staff', 'Add member'],
           ['documents', 'Documents', 'Enable document uploads'],
         ]) {
           await page.goto(root + '/settings?tab=' + tab, { waitUntil: 'networkidle' });
@@ -94,18 +140,31 @@ async function run() {
           else if (tab === 'payments') await page.getByRole('button', { name: marker }).waitFor({ state: 'visible' });
           else if (tab === 'plans') await page.getByText(marker, { exact: true }).waitFor({ state: 'visible' });
           else if (tab === 'branches') await page.getByText(marker, { exact: true }).last().waitFor({ state: 'visible' });
-          else await page.getByRole('heading', { name: 'Team', exact: true }).waitFor({ state: mobile ? 'hidden' : 'visible' });
-          await checkWidth(page, name + '/settings/' + tab);
-          await page.screenshot({ path: dir + '/' + name + '-settings-' + tab + '.png' });
+          else await page.getByRole('button', { name: marker, exact: true }).waitFor({ state: 'visible' });
+          assert.equal(await page.locator('h1:visible').count(), 1, name + ' duplicate settings title ' + tab);
+          if (mobile) assert.equal(await page.getByRole('button', { name: 'Search', exact: true }).isVisible(), false);
+          await snapshot('settings-' + tab);
           if (tab === 'payments') {
             const cash = page.getByRole('button', { name: /Cash at shop/ });
             assert.equal(await cash.getAttribute('aria-expanded'), 'false');
             await cash.click();
-            await page.getByLabel('Method', { exact: true }).waitFor({ state: 'visible' });
+            await page.locator('fieldset:visible').getByLabel('Method', { exact: true }).waitFor({ state: 'visible' });
             await cash.click();
             await page.getByRole('button', { name: 'Add payment method' }).click();
             await page.locator('fieldset:visible').getByLabel('Method', { exact: true }).waitFor({ state: 'visible' });
-            await page.screenshot({ path: dir + '/' + name + '-settings-payment-editor.png' });
+            await page.locator('fieldset:visible').getByLabel('Method', { exact: true }).selectOption('jazzcash');
+            await page.getByRole('button', { name: 'Save payment methods' }).click();
+            await page.locator('fieldset:visible').getByLabel('Account title').waitFor({ state: 'visible' });
+            assert.equal(requests.filter(x => x.path === '/org/payment-methods' && x.method === 'PATCH').length, 0, 'invalid method must not submit');
+            await page.locator('fieldset:visible').getByLabel('Account title').fill('Fixture Account');
+            await page.locator('fieldset:visible').getByLabel('Account mobile number').fill('03001234567');
+            await snapshot('settings-payment-editor');
+            const saved = page.waitForResponse(res => res.url().endsWith('/org/payment-methods') && res.request().method() === 'PATCH');
+            await page.getByRole('button', { name: 'Save payment methods' }).click();
+            assert.equal((await saved).status(), 200);
+            assert.equal(methods.length, 2);
+            assert.equal(methods[1].kind, 'jazzcash');
+            assert.equal(requests.filter(x => x.path === '/org/payment-methods' && x.method === 'PATCH').length, 1);
           }
           if (mobile) {
             await page.getByRole('link', { name: 'All settings' }).click();
@@ -136,15 +195,62 @@ async function run() {
           await page.getByRole('heading', { name: 'Inventory', exact: true }).waitFor({ state: 'visible' });
           await checkWidth(page, name + '/navigation');
         }
+        // Receipt and agreement have their own shell and print layout.
+        for (const [label, path] of [['receipt', '/payments/' + paymentId + '/receipt'], ['agreement', '/contracts/' + id + '/agreement']]) {
+          await page.goto(root + path, { waitUntil: 'networkidle' });
+          await page.getByRole('heading', { name: org.name }).waitFor({ state: 'visible' });
+          await snapshot(label);
+          await page.emulateMedia({ media: 'print' });
+          assert.equal(await page.getByRole('button', { name: 'Print', exact: true }).isVisible(), false);
+          await page.emulateMedia({ media: 'screen' });
+        }
+        // Verify real failure and explicit retry, not merely a successful screen heading.
+        failCustomers = true;
+        await page.goto(root + '/customers', { waitUntil: 'networkidle' });
+        await page.getByRole('button', { name: 'Try again', exact: true }).waitFor({ state: 'visible' });
+        const readsBefore = requests.filter(x => x.path === '/customers' && x.method === 'GET').length;
+        failCustomers = false;
+        await page.getByRole('button', { name: 'Try again', exact: true }).click();
+        await page.getByRole('link', { name: customer.fullName, exact: true }).waitFor({ state: 'visible' });
+        assert.equal(requests.filter(x => x.path === '/customers' && x.method === 'GET').length, readsBefore + 1);
+        await page.getByRole('button', { name: 'Add customer', exact: true }).click();
+        const drawer = page.getByRole('dialog');
+        await drawer.waitFor({ state: 'visible' });
+        await drawer.getByRole('button', { name: 'Add customer', exact: true }).click();
+        assert.equal(requests.filter(x => x.path === '/customers' && x.method === 'POST').length, 0);
+        await snapshot('customer-validation');
+        await page.keyboard.press('Escape');
+        await drawer.waitFor({ state: 'hidden' });
+        // Isolated fixture role/guest transitions: not an authorization test of the real server.
+        role = 'staff';
+        await page.evaluate(() => { localStorage.setItem('qa_no_seed', '1'); localStorage.removeItem('qist_session'); });
+        await page.goto(root + '/settings', { waitUntil: 'networkidle' });
+        await page.getByText("You don't have access to this page", { exact: true }).waitFor({ state: 'visible' });
+        role = 'owner';
+        authenticated = false;
+        await page.evaluate(() => localStorage.removeItem('qist_session'));
+        await page.goto(root + '/customers', { waitUntil: 'networkidle' });
+        await page.getByRole('heading', { name: 'Sign in to Qist', exact: true }).waitFor({ state: 'visible' });
+        await page.getByLabel('Email address').fill('demo@example.invalid');
+        await page.getByLabel('Password', { exact: true }).fill('wrong-password');
+        await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+        await page.getByText('Invalid credentials', { exact: true }).waitFor({ state: 'visible' });
+        await page.getByLabel('Password', { exact: true }).fill('SyntheticTestPassword123!');
+        await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+        await page.getByRole('heading', { name: 'Customers', exact: true }).waitFor({ state: 'visible' });
         assert.deepEqual(errors, [], name + ' unhandled browser errors');
         console.log('Passed:', name);
       } catch (error) {
         await page.screenshot({ path: dir + '/' + name + '-failure.png', fullPage: true });
-        throw error;
+        failures.push(name + ': ' + error.message);
+        console.error('FAILED:', name, error.message);
       } finally {
+        fs.writeFileSync(dir + '/' + name + '-audit.json', JSON.stringify({ audit, requests, errors }, null, 2));
+        await ctx.tracing.stop({ path: dir + '/' + name + '-trace.zip' });
         await ctx.close();
       }
     }
+    assert.deepEqual(failures, [], 'Browser profile failures');
   } finally {
     await browser.close();
   }
